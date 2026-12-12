@@ -11,3 +11,13 @@ test('uses the fixed destination, no watchdog impersonation, and validates monit
  await assert.rejects(relay('fixture',async()=>Response.json({healthy:true,monitorAt:'2000-01-01'}),now));
  await assert.rejects(relay('',fetcher,now));
 });
+
+test('reports backlog separately from rejection without printing response data',async()=>{
+ for(const [body,reason] of [
+  [{status:'relay_failed',pending:70,failed:0},'relay_delivery_backlog'],
+  [{status:'relay_failed',pending:70,failed:1},'relay_delivery_failed'],
+  [{error:'private provider message'},'relay_endpoint_failed'],
+ ]){
+  await assert.rejects(relay('fixture',async()=>Response.json(body,{status:503})),{message:reason});
+ }
+});

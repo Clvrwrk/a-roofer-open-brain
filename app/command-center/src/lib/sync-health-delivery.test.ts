@@ -12,3 +12,20 @@ it('never sends retired event history',async()=>{
  expect((await deliverSyncHealth([{event_id:'old',component_key:'runtime:systemd.openbrain-maya-gate'}],mock(),send)).healthy).toBe(true);
  expect(send).not.toHaveBeenCalled();
 });
+
+it('bounds concurrent work and acknowledges only accepted events',async()=>{
+ const accepted:string[]=[];
+ let running=0,peak=0;
+ const db={...mock(),from:()=>({update:()=>({eq:async(_:string,id:string)=>{
+  accepted.push(id);return {error:null};
+ }})})};
+ const result=await deliverSyncHealth(Array.from({length:9},(_,i)=>({event_id:String(i)})),db,async e=>{
+  peak=Math.max(peak,++running);
+  await Promise.resolve();
+  running--;
+  return e.event_id!=='2';
+ });
+ expect(peak).toBe(4);
+ expect(accepted.sort()).toEqual(['0','1','3','4','5','6','7','8']);
+ expect(result).toMatchObject({healthy:false,failed:1,delivered:8});
+});
