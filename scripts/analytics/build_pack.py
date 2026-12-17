@@ -519,8 +519,10 @@ def fetch_data() -> Dict[str, Any]:
     print("loading CoA AR…")
     qb_ar = None
     try:
-        accts = sb_get_all(base, key, "qbo_accounts", "name,current_balance,account_type")
+        accts = sb_get_all(base, key, "qbo_accounts", "name,current_balance,account_type,active")
         for a in accts:
+            if a.get("active") is False:
+                continue  # inactive history is mirrored since docs/132; AR comes from an active account
             if "accounts receivable" in (a.get("name") or "").lower():
                 qb_ar = num(a.get("current_balance"))
                 break

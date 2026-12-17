@@ -286,6 +286,8 @@ def fetch_mirror(base: str, key: str) -> Dict[str, Any]:
     ar_bal = None
     ap_bal = None
     for a in accounts:
+        if a.get("active") is False:
+            continue  # inactive history is mirrored since docs/132; balances come from active accounts only
         n = (a.get("name") or "").lower()
         if "accounts receivable" in n:
             ar_bal = num(a.get("current_balance"))

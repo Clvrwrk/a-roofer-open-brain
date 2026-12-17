@@ -38,6 +38,7 @@ function makeJobWalkFetch(
   invoiceIdsPerJob: Record<string, string[]>,
   financialsResponse?: { status: number; body: unknown },
   worksheetResponse?: { status: number; body: unknown },
+  invoiceDetail?: (invoiceId: string) => unknown,
 ): { mockFetch: (url: string | URL | Request) => Promise<Response>; fetchedUrls: string[] } {
   const fetchedUrls: string[] = [];
 
@@ -61,11 +62,13 @@ function makeJobWalkFetch(
     const invoiceDetailMatch = urlStr.match(/\/invoices\/([^/?]+)/);
     if (invoiceDetailMatch) {
       const invoiceId = invoiceDetailMatch[1];
-      const body = JSON.stringify({
+      const custom = invoiceDetail?.(invoiceId);
+      if (custom instanceof Response) return Promise.resolve(custom); // lets a test choose the HTTP status
+      const body = JSON.stringify(custom ?? {
         id: invoiceId,
         totalPrice: 5000,
         balanceDue: 0,
-        lineItems: [],
+        sections: [],
       });
       return Promise.resolve(
         new Response(body, { status: 200, headers: { "content-type": "application/json" } }),
@@ -74,6 +77,7 @@ function makeJobWalkFetch(
 
     // F2: /financials/{id}/worksheet (checked before /financials)
     if (urlStr.includes("/worksheet")) {
+      if (worksheetResponse?.status === 204) return Promise.resolve(new Response(null, { status: 204 }));
       return Promise.resolve(new Response(JSON.stringify(worksheetResponse?.body ?? { items: [] }), {
         status: worksheetResponse?.status ?? 200, headers: { "content-type": "application/json" },
       }));
@@ -832,4 +836,59 @@ Deno.test("syncJobWalk — F2: a worksheet HTTP error is logged and leaves finan
   assertEquals(upsertCalls.filter((c) => c.table === "acculynx_job_worksheet_items"), []);
   const errs = insertCalls.filter((c) => c.table === "acculynx_job_walk_errors").map((c) => c.row as Record<string, unknown>);
   assertEquals(errs.some((e) => e.resource_type === "job_worksheet"), true);
+});
+
+// ---------------------------------------------------------------------------
+// docs/132 — invoice lines live under sections[].items; worksheet 204 means "no worksheet"
+// ---------------------------------------------------------------------------
+
+Deno.test("syncJobWalk — invoice detail sections[].items land in acculynx_invoice_lines", async () => {
+  const detail = (id: string) => ({ id, totalPrice: 600, sections: [
+    { id: "sec-1", invoiceWorkSheetSectionType: "Invoice", totalPrice: 600, items: [
+      { id: `${id}-a`, itemName: "Shingles", price: 500, totalPrice: 500, referenceType: "Unknown", hierarchySortOrder: 1 },
+      { id: `${id}-b`, itemName: "City Permit", price: 100, totalPrice: 100, referenceType: "Unknown", hierarchySortOrder: 2 },
+    ] },
+  ] });
+  const { mockFetch } = makeJobWalkFetch(["job-abc"], { "job-abc": ["inv-1"] }, undefined, undefined, detail);
+  const { sb, upsertCalls, insertCalls } = makeWalkSb({});
+  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1");
+  const lines = upsertCalls.filter((c) => c.table === "acculynx_invoice_lines").flatMap((c) => c.rows) as Record<string, unknown>[];
+  assertEquals(lines.map((r) => r.id), ["inv-1-a", "inv-1-b"]);
+  assertEquals(lines.every((r) => r.invoice_id === "inv-1" && r.section_id === "sec-1" && r.section_type === "Invoice"), true);
+  assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
+});
+
+Deno.test("syncJobWalk — a worksheet HTTP 204 is an empty worksheet, not a walk error", async () => {
+  const { mockFetch } = makeJobWalkFetch(["job-abc"], {}, { status: 200, body: KS258_FIN }, { status: 204, body: null });
+  const { sb, financialRows, upsertCalls, insertCalls } = makeWalkSb({});
+  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1");
+  assertEquals(financialRows.get("job-abc")!.approved_job_value, 21424.86);
+  assertEquals(upsertCalls.filter((c) => c.table === "acculynx_job_worksheet_items"), []);
+  assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
+});
+
+Deno.test("syncJobWalk — a failed invoice-line write leaves the job eligible for retry", async () => {
+  const detail = (id: string) => ({ id, sections: [
+    { id: "sec-1", invoiceWorkSheetSectionType: "Invoice", items: [{ id: `${id}-a`, itemName: "Shingles", price: 1, totalPrice: 1 }] },
+  ] });
+  const { mockFetch } = makeJobWalkFetch(["job-abc"], { "job-abc": ["inv-1"] }, undefined, undefined, detail);
+  const { sb, insertCalls } = makeWalkSb({});
+  (sb as any).__setForceError("acculynx_invoice_lines", "line write failed");
+  const walked: string[] = [];
+  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1", new Map(), { preselected: true, walked });
+  assertEquals(walked, [], "a job whose invoice lines failed to save must not be marked walked");
+  const errs = insertCalls.filter((c) => c.table === "acculynx_job_walk_errors").map((c) => c.row as Record<string, unknown>);
+  assertEquals(errs.some((e) => e.resource_type === "invoice_lines"), true);
+});
+
+Deno.test("syncJobWalk — a failed invoice-detail request leaves the job eligible for retry", async () => {
+  const detail = (id: string) =>
+    id === "inv-2" ? new Response(JSON.stringify({ title: "boom" }), { status: 500 }) : { id, sections: [] };
+  const { mockFetch } = makeJobWalkFetch(["job-abc"], { "job-abc": ["inv-1", "inv-2"] }, undefined, undefined, detail);
+  const { sb, insertCalls } = makeWalkSb({});
+  const walked: string[] = [];
+  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1", new Map(), { preselected: true, walked });
+  assertEquals(walked, [], "a job whose invoice detail could not be read must not be marked walked");
+  const errs = insertCalls.filter((c) => c.table === "acculynx_job_walk_errors").map((c) => c.row as Record<string, unknown>);
+  assertEquals(errs.some((e) => e.resource_type === "invoice_lines" && e.http_status === 500), true);
 });

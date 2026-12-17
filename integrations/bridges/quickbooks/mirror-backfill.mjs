@@ -15,7 +15,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, resolve } from "node:path";
@@ -79,7 +79,7 @@ function persistRotatedRefreshToken(oldToken, newToken) {
   }
 }
 
-const ENTITY_SPECS = [
+export const ENTITY_SPECS = [
   {
     key: "company",
     qbo: "CompanyInfo",
@@ -90,6 +90,8 @@ const ENTITY_SPECS = [
   {
     key: "accounts",
     qbo: "Account",
+    // Name lists return only active rows unless asked for both (Intuit query docs; docs/132).
+    where: "Active in (true, false)",
     table: "qbo_accounts",
     kind: "query",
     // Sparse field lists 400 on some PE CoA rows; use *.
@@ -99,6 +101,8 @@ const ENTITY_SPECS = [
   {
     key: "customers",
     qbo: "Customer",
+    // Name lists return only active rows unless asked for both (Intuit query docs; docs/132).
+    where: "Active in (true, false)",
     table: "qbo_customers",
     kind: "query",
     select: "*",
@@ -107,6 +111,8 @@ const ENTITY_SPECS = [
   {
     key: "vendors",
     qbo: "Vendor",
+    // Name lists return only active rows unless asked for both (Intuit query docs; docs/132).
+    where: "Active in (true, false)",
     table: "qbo_vendors",
     kind: "query",
     select: "*",
@@ -115,6 +121,8 @@ const ENTITY_SPECS = [
   {
     key: "classes",
     qbo: "Class",
+    // Name lists return only active rows unless asked for both (Intuit query docs; docs/132).
+    where: "Active in (true, false)",
     table: "qbo_classes",
     kind: "query",
     select: "*",
@@ -221,10 +229,19 @@ const SMOKE_ENTITIES = new Set(["company", "accounts", "vendors", "purchases", "
 const PAGE_SIZE = 100; // QBO max page; never trust a full page of 1000 without splitting windows
 const MAX_PAGES_DEFAULT = 10000;
 
-main().catch((err) => {
-  console.error("STATUS=FAIL", err.message);
-  process.exit(1);
-});
+// Run only as the entry script (resolved through symlinks), so tests can import entityQuery.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  main().catch((err) => {
+    console.error("STATUS=FAIL", err.message);
+    process.exit(1);
+  });
+}
+
+/** The read-only QBO query for one page of an entity. */
+export function entityQuery(spec, start, pageSize) {
+  const where = spec.where ? ` where ${spec.where}` : "";
+  return `select ${spec.select} from ${spec.qbo}${where} startposition ${start} maxresults ${pageSize}`;
+}
 
 async function main() {
   loadEnvFiles();
@@ -431,8 +448,7 @@ async function syncQueryEntity(getToken, refresh, realm, spec, pullBatch, dryRun
 
   while (pages < maxPages) {
     let token = getToken();
-    const select = spec.select === "*" ? "*" : spec.select;
-    const sql = `select ${select} from ${spec.qbo} startposition ${start} maxresults ${pageSize}`;
+    const sql = entityQuery(spec, start, pageSize);
     let data;
     try {
       data = await qboQuery(token, sql);
