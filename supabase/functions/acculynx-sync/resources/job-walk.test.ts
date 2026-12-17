@@ -62,7 +62,9 @@ function makeJobWalkFetch(
     const invoiceDetailMatch = urlStr.match(/\/invoices\/([^/?]+)/);
     if (invoiceDetailMatch) {
       const invoiceId = invoiceDetailMatch[1];
-      const body = JSON.stringify(invoiceDetail?.(invoiceId) ?? {
+      const custom = invoiceDetail?.(invoiceId);
+      if (custom instanceof Response) return Promise.resolve(custom); // lets a test choose the HTTP status
+      const body = JSON.stringify(custom ?? {
         id: invoiceId,
         totalPrice: 5000,
         balanceDue: 0,
@@ -877,4 +879,16 @@ Deno.test("syncJobWalk — a failed invoice-line write leaves the job eligible f
   assertEquals(walked, [], "a job whose invoice lines failed to save must not be marked walked");
   const errs = insertCalls.filter((c) => c.table === "acculynx_job_walk_errors").map((c) => c.row as Record<string, unknown>);
   assertEquals(errs.some((e) => e.resource_type === "invoice_lines"), true);
+});
+
+Deno.test("syncJobWalk — a failed invoice-detail request leaves the job eligible for retry", async () => {
+  const detail = (id: string) =>
+    id === "inv-2" ? new Response(JSON.stringify({ title: "boom" }), { status: 500 }) : { id, sections: [] };
+  const { mockFetch } = makeJobWalkFetch(["job-abc"], { "job-abc": ["inv-1", "inv-2"] }, undefined, undefined, detail);
+  const { sb, insertCalls } = makeWalkSb({});
+  const walked: string[] = [];
+  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1", new Map(), { preselected: true, walked });
+  assertEquals(walked, [], "a job whose invoice detail could not be read must not be marked walked");
+  const errs = insertCalls.filter((c) => c.table === "acculynx_job_walk_errors").map((c) => c.row as Record<string, unknown>);
+  assertEquals(errs.some((e) => e.resource_type === "invoice_lines" && e.http_status === 500), true);
 });

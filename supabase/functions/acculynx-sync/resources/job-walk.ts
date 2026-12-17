@@ -688,7 +688,10 @@ export async function syncJobWalk(
 
       // 6. Level 2: per-invoice detail + line items
       for (const stub of invoiceStubs) {
-        if (Date.now() >= deadline) break;
+        if (Date.now() >= deadline) {
+          moneyComplete = false; // details not all read; keep the job eligible for the next pass
+          break;
+        }
         await sleep(PACE_MS);
         const encodedInvoiceId = encodeURIComponent(stub.id);
         const invDetailEndpoint = `/invoices/${encodedInvoiceId}`;
@@ -698,6 +701,14 @@ export async function syncJobWalk(
           fetchFn,
         );
         await archiveRaw(sb, syncBatchId, "invoice_lines", invDetailEndpoint, invDetailStatus, invDetail);
+        if (invDetailStatus !== 200) {
+          // Same rule as the invoice list above: an unread detail leaves the observation incomplete.
+          moneyComplete = false;
+          await recordWalkError(
+            sb, acct.account_key, jobId, "invoice_lines", syncBatchId,
+            `Invoice detail ${stub.id} returned HTTP ${invDetailStatus}; lines not read`, invDetailStatus,
+          );
+        }
         const lineRows = invDetailStatus === 200
           ? invoiceLineRows(invDetail, { ...ctxBase, job_id: jobId, invoice_id: stub.id })
           : [];
