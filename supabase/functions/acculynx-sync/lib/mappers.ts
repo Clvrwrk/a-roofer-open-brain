@@ -83,8 +83,11 @@ export function worksheetPath(raw: any): string | null {
       return null;
     }
   }
-  const id = raw?.worksheet?.id;
-  return typeof id === "string" && UUIDISH.test(id) ? `/financials/${id}/worksheet` : null;
+  // getWorksheetById takes the financials id. Live bodies carry the same value in both places (4,972 of 4,972 on
+  // 2026-12-16, docs/132); prefer the documented one and keep worksheet.id as the fallback.
+  if (!raw?.worksheet) return null;
+  const id = [raw?.id, raw.worksheet.id].find((v) => typeof v === "string" && UUIDISH.test(v));
+  return id ? `/financials/${id}/worksheet` : null;
 }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -223,6 +226,25 @@ export function mapInvoiceHeader(raw: any, ctx: MapperCtx): Record<string, unkno
     synced_at: ctx.now,
     raw,
   };
+}
+
+/**
+ * acculynx_invoice_lines rows for a GET /invoices/{invoiceId} body. getInvoiceById nests line items under
+ * `sections[].items` (there is no top-level lineItems/items); the section id and `invoiceWorkSheetSectionType` are
+ * carried onto each line. Confirmed on 2,751 archived live items, 2026-12-16 (docs/132). Items without an id are
+ * skipped: id is the primary key.
+ */
+export function invoiceLineRows(detail: any, ctx: MapperCtx): Record<string, unknown>[] {
+  const sections = Array.isArray(detail?.sections) ? detail.sections : [];
+  return sections.flatMap((section: any) =>
+    (Array.isArray(section?.items) ? section.items : [])
+      .filter((item: any) => typeof item?.id === "string" && item.id !== "")
+      .map((item: any) => ({
+        ...mapInvoiceLine(item, ctx),
+        section_id: section?.id ?? null,
+        section_type: section?.invoiceWorkSheetSectionType ?? null,
+      }))
+  );
 }
 
 /** Map a raw /invoices/{invoiceId} line item to acculynx_invoice_lines columns. */

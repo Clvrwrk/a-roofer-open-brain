@@ -14,6 +14,7 @@ import { assertEquals } from "jsr:@std/assert@1";
 import {
   mapInvoiceHeader,
   mapInvoiceLine,
+  invoiceLineRows,
   mapJobContact,
   mapJobFinancials,
   mapJobInsurance,
@@ -394,4 +395,45 @@ Deno.test("mapWorksheetItems — F2: one row per section line, a section row whe
   assertEquals(rows[2].item_name, null);
   assertEquals(rows.reduce((s, r) => s + (r.section_type === "Insurance Claim" ? Number(r.total_price) : 0), 0), 21424.86);
   assertEquals(mapWorksheetItems({ error: "nope" }, CTX), []);
+});
+
+// ---------------------------------------------------------------------------
+// invoiceLineRows — GET /invoices/{id} nests line items under sections[].items
+// (getinvoicebyid; confirmed on 2,751 archived live items, 2026-12-16, docs/132)
+// ---------------------------------------------------------------------------
+
+const LIVE_INVOICE = {
+  id: "inv-11", invoiceNumber: "1001", totalPrice: 120833.66,
+  sections: [
+    { id: "sec-a", invoiceWorkSheetSectionType: "Invoice", totalPrice: 120355.76, items: [
+      { id: "it-1", itemName: "Roofing System", price: 120355.76, totalPrice: 120355.76, referenceType: "Unknown", hierarchySortOrder: 1, tradeId: "t-roof" },
+      { id: "it-2", itemName: "City Permit", price: 477.9, totalPrice: 477.9, referenceType: "Unknown", hierarchySortOrder: 3 },
+    ] },
+    { id: "sec-b", invoiceWorkSheetSectionType: "Discount", totalPrice: 0, items: [] },
+  ],
+};
+
+Deno.test("invoiceLineRows — one row per sections[].items entry, section id and type from its section", () => {
+  const rows = invoiceLineRows(LIVE_INVOICE, CTX);
+  assertEquals(rows.map((r) => r.id), ["it-1", "it-2"]);
+  assertEquals(rows[0].section_id, "sec-a");
+  assertEquals(rows[0].section_type, "Invoice");
+  assertEquals(rows[1].item_name, "City Permit");
+  assertEquals(rows[1].total_price, 477.9);
+  assertEquals(rows[1].invoice_id, "inv-11");
+  assertEquals((rows[0].raw as Record<string, unknown>).tradeId, "t-roof");
+});
+
+Deno.test("invoiceLineRows — no sections, bad shapes and id-less items map to []", () => {
+  assertEquals(invoiceLineRows({ id: "inv-11" }, CTX), []);
+  assertEquals(invoiceLineRows(null, CTX), []);
+  assertEquals(invoiceLineRows({ sections: "x" }, CTX), []);
+  assertEquals(invoiceLineRows({ sections: [{ id: "s", items: [{ itemName: "no id" }, null] }] }, CTX), []);
+});
+
+Deno.test("worksheetPath — without a link, the path uses the financials id (getworksheetbyid financialsId)", () => {
+  assertEquals(
+    worksheetPath({ id: "11111111-2222-3333-4444-555555555555", worksheet: { id: "e194e192-d43e-4922-8d31-c434986e74b1" } }),
+    "/financials/11111111-2222-3333-4444-555555555555/worksheet",
+  );
 });
