@@ -242,7 +242,9 @@ export function invoiceLineRows(detail: any, ctx: MapperCtx): Record<string, unk
       .map((item: any) => ({
         ...mapInvoiceLine(item, ctx),
         section_id: section?.id ?? null,
-        section_type: section?.invoiceWorkSheetSectionType ?? null,
+        // Live bodies spell it invoiceWorkSheetSectionType (2,538 of 2,538 sections, 2026-12-16); the API
+        // reference spells it invoiceWorksheetSectionType. Accept both.
+        section_type: section?.invoiceWorkSheetSectionType ?? section?.invoiceWorksheetSectionType ?? null,
       }))
   );
 }

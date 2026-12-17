@@ -704,6 +704,7 @@ export async function syncJobWalk(
         if (lineRows.length > 0) {
           const { error: lErr } = await sb.from("acculynx_invoice_lines").upsert(lineRows);
           if (lErr) {
+            moneyComplete = false; // keep the job eligible so the lines are written on a later pass
             await recordWalkError(
               sb,
               acct.account_key,

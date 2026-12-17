@@ -864,3 +864,17 @@ Deno.test("syncJobWalk — a worksheet HTTP 204 is an empty worksheet, not a wal
   assertEquals(upsertCalls.filter((c) => c.table === "acculynx_job_worksheet_items"), []);
   assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
 });
+
+Deno.test("syncJobWalk — a failed invoice-line write leaves the job eligible for retry", async () => {
+  const detail = (id: string) => ({ id, sections: [
+    { id: "sec-1", invoiceWorkSheetSectionType: "Invoice", items: [{ id: `${id}-a`, itemName: "Shingles", price: 1, totalPrice: 1 }] },
+  ] });
+  const { mockFetch } = makeJobWalkFetch(["job-abc"], { "job-abc": ["inv-1"] }, undefined, undefined, detail);
+  const { sb, insertCalls } = makeWalkSb({});
+  (sb as any).__setForceError("acculynx_invoice_lines", "line write failed");
+  const walked: string[] = [];
+  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1", new Map(), { preselected: true, walked });
+  assertEquals(walked, [], "a job whose invoice lines failed to save must not be marked walked");
+  const errs = insertCalls.filter((c) => c.table === "acculynx_job_walk_errors").map((c) => c.row as Record<string, unknown>);
+  assertEquals(errs.some((e) => e.resource_type === "invoice_lines"), true);
+});

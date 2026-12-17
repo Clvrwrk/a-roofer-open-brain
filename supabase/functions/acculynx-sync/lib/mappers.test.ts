@@ -437,3 +437,11 @@ Deno.test("worksheetPath — without a link, the path uses the financials id (ge
     "/financials/11111111-2222-3333-4444-555555555555/worksheet",
   );
 });
+
+Deno.test("invoiceLineRows — accepts the documented invoiceWorksheetSectionType spelling too", () => {
+  const rows = invoiceLineRows(
+    { sections: [{ id: "sec-x", invoiceWorksheetSectionType: "ChangeOrder", items: [{ id: "i-1", price: 5, totalPrice: 5 }] }] },
+    { account_key: "texas", market: "TX", now: "2026-12-16T00:00:00Z", invoice_id: "inv-x" } as any,
+  );
+  assertEquals(rows.map((r) => [r.id, r.section_id, r.section_type]), [["i-1", "sec-x", "ChangeOrder"]]);
+});
