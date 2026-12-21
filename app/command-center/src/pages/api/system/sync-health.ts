@@ -5,7 +5,7 @@ import { createServerSupabaseClient } from "@lib/supabase.server";
 import { captureException } from "@sentry/astro";
 import { loadRuntimeBoard } from "@lib/runtime-status";
 import { deliverSyncHealth } from "@lib/sync-health-delivery";
-import { sendSyncHealthEvent } from "@lib/sync-health";
+import { sendSyncHealthEventStatus } from "@lib/sync-health";
 export const prerender = false;
 // Narrow relay: the auditor's existing service credential can read health and
 // relay sanitized event records; it cannot supply event text, destinations or SQL.
@@ -30,11 +30,11 @@ export const POST: APIRoute = async ({locals,request}) => {
   }
   const {data,error} = await client.from("integration_sync_events")
     .select("event_id,component_key,failures,failure_code,incident_id,occurred_at,created_at")
-    .is("delivered_at",null).not("component_key","in",RETIRED_SYNC_FILTER).order("created_at").limit(20);
+    .is("delivered_at",null).not("component_key","in",RETIRED_SYNC_FILTER).order("created_at").limit(500);
   if(error) { captureException(new Error("sync_health_outbox_unavailable")); return jsonApiResponse({error:"health_unavailable"},{status:503}); }
-  const delivery=await deliverSyncHealth(data??[],client,sendSyncHealthEvent);
+  const delivery=await deliverSyncHealth(data??[],client,sendSyncHealthEventStatus);
   const {data:health,error:healthError}=await client.from("integration_sync_health").select("component_key,consecutive_failures,failure_code,updated_at").order("component_key");
   if(healthError)return jsonApiResponse({error:"health_unavailable"},{status:503});
   const activeHealth=health?.filter(h=>isActiveSyncComponent(h.component_key));
-  return jsonApiResponse({status:delivery.healthy?'ok':'relay_failed',...delivery,scope:syncScope(),health:activeHealth,buildCommit:board.deploy?.buildCommit,monitorAt:health?.find(h=>h.component_key==='monitor:integration-sync-health')?.updated_at},{status:delivery.healthy?200:503});
+  return jsonApiResponse({status:delivery.healthy?'ok':delivery.rateLimited?'sentry_rate_limited':'relay_failed',...delivery,scope:syncScope(),health:activeHealth,buildCommit:board.deploy?.buildCommit,monitorAt:health?.find(h=>h.component_key==='monitor:integration-sync-health')?.updated_at},{status:delivery.healthy?200:503});
 };

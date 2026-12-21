@@ -47,5 +47,10 @@
   "devDependencies": {
     "postgres": "^3.4.7",
     "vitest": "^4.1.9"
+  },
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "vite": "^8.3.7",
+    "ws": "^8.23.0"
   }
 }
