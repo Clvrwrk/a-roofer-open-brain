@@ -34,7 +34,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const token=process.env.SYNC_HEALTH_SERVICE_TOKEN||(fileIndex>=0?readFileSync(process.argv[fileIndex+1],'utf8').trim():relayToken(readFileSync(process.argv[envIndex+1],'utf8')));
   console.log(JSON.stringify(await relay(token)));
  }catch(err){
-  console.error('Independent sync relay failed; see monitoring.');
+  // Only our own fixed reason codes (relay_*) reach the journal; anything else stays generic.
+  const reason=/^relay_[a-z_]+$/.test(err?.message??'')?err.message:'unexpected';
+  console.error(`Independent sync relay failed (${reason}); see monitoring.`);
   if(err?.message!=='relay_sentry_rate_limited')await reportUnavailable();
   process.exitCode=1;
  }
