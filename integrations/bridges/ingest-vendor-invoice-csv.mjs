@@ -76,7 +76,8 @@ function parseCsv(text) {
 const num = (s) => { const v = String(s ?? "").replace(/[",$\s]/g, "").replace(/(\d)-$/, "-$1"); return v === "" ? null : Number(v); };
 const usDate = (s) => { const m = String(s ?? "").match(/(\d\d)\/(\d\d)\/(\d\d)(\d\d)?/); if (!m) return null; const yy = m[4] ? `${m[3]}${m[4]}` : `20${m[3]}`; return `${yy}-${m[1]}-${m[2]}`; };
 // "42.00 /SQ" -> {qty:42, uom:"SQ"}
-const qtyUom = (s) => { const m = String(s ?? "").match(/([\d,.]+)\s*\/\s*([A-Z]+)/i); return m ? { qty: num(m[1]), uom: m[2].toUpperCase() } : null; };
+// SRS units can start with a digit (3G, 475G pails). Letters-only drops the unit price.
+const qtyUom = (s) => { const m = String(s ?? "").match(/([\d,.]+)\s*\/\s*(\d*[A-Z]+)/i); return m ? { qty: num(m[1]), uom: m[2].toUpperCase() } : null; };
 
 async function registerUpload(vendorId, file, kind, rowsParsed, status, error) {
   const sha = createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -279,7 +280,7 @@ function sliceByHeader(headerLine, valueLine, tokens) {
 // Requiring a digit before the decimal silently drops that line — the invoice then misses
 // SUB-TOTAL by exactly its $0.89, which is why the reconciliation gate below exists.
 const PDF_N = String.raw`-?[\d,]*\.?\d+`;
-const PDF_LINE_RE = new RegExp(String.raw`^\s*(-?\d+)\s+(-?\d+)\s+([A-Z]{2,3})\s+(\S+)\s+.*?(${PDF_N})\s*\/\s*([A-Z]+)\s+(${PDF_N})\s*\/\s*([A-Z]+)\s+(${PDF_N})\s*$`);
+const PDF_LINE_RE = new RegExp(String.raw`^\s*(-?\d+)\s+(-?\d+)\s+(\d*[A-Z]{1,3})\s+(\S+)\s+.*?(${PDF_N})\s*\/\s*(\d*[A-Z]+)\s+(${PDF_N})\s*\/\s*(\d*[A-Z]+)\s+(${PDF_N})\s*$`);
 const PDF_CHARGE_RE = /^\s*(\*+SUB-TOTAL\*+|DELIVERY CHARGE|FREIGHT CHARGE|Sales Tax|RESTOCK[^\d]*)\s+.*?(-?[\d,]+\.\d{2})\s*$/i;
 const PDF_NOISE = /^\s*(Page \d+ of \d+|TO VIEW AND PAY|TERMS:|BALANCE|QTY|ORDERED\s+SHIPPED|UOM\s+ITEM|Invoice # :|Invoice Date :|Account # :|Branch :|Phone # :|Fax # :|Delivery # :|REMIT TO:|BILL TO:|SHIP TO:|PO NUMBER|AGENTS|SRS BUILDING|P\.O\. BOX|DALLAS, TX 75284|PRO EXTERIORS|FAX|Phone:|INVOICE\s*$|CREDIT MEMO\s*$)/i;
 

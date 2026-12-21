@@ -70,7 +70,8 @@ const rpc = (fn, body = {}) => rest(`rpc/${fn}`, { method: "POST", body: JSON.st
 const cents = (n) => Math.round((n ?? 0) * 100);
 const usd = (n) => `${n < 0 ? "−" : ""}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const num = (s) => { const v = String(s ?? "").replace(/[",$\s]/g, "").replace(/(\d)-$/, "-$1"); return v === "" ? null : Number(v); };
-const qtyUom = (s) => { const m = String(s ?? "").match(/([\d,.]+)\s*\/\s*([A-Z]+)/i); return m ? { qty: num(m[1]), uom: m[2].toUpperCase() } : null; };
+// SRS units can start with a digit (3G, 475G pails). Letters-only drops the unit price.
+const qtyUom = (s) => { const m = String(s ?? "").match(/([\d,.]+)\s*\/\s*(\d*[A-Z]+)/i); return m ? { qty: num(m[1]), uom: m[2].toUpperCase() } : null; };
 const usDate = (s) => { const m = String(s ?? "").match(/(\d\d)\/(\d\d)\/(\d\d)(\d\d)?/); return m ? `${m[4] ? m[3] + m[4] : "20" + m[3]}-${m[1]}-${m[2]}` : null; };
 
 function parseCsv(text) {
@@ -139,7 +140,7 @@ function readBatch(file) {
 
 // ── PDF text, parsed with the loader's line pattern ───────────────────────────────────────
 const PDF_N = String.raw`-?[\d,]*\.?\d+`;
-const PDF_LINE_RE = new RegExp(String.raw`^\s*(-?\d+)\s+(-?\d+)\s+([A-Z]{2,3})\s+(\S+)\s+.*?(${PDF_N})\s*\/\s*([A-Z]+)\s+(${PDF_N})\s*\/\s*([A-Z]+)\s+(${PDF_N})\s*$`);
+const PDF_LINE_RE = new RegExp(String.raw`^\s*(-?\d+)\s+(-?\d+)\s+(\d*[A-Z]{1,3})\s+(\S+)\s+.*?(${PDF_N})\s*\/\s*(\d*[A-Z]+)\s+(${PDF_N})\s*\/\s*(\d*[A-Z]+)\s+(${PDF_N})\s*$`);
 function readPdf(file) {
   const text = execFileSync("pdftotext", ["-layout", file, "-"], { encoding: "utf8", maxBuffer: 64e6 });
   const lines = text.split("\n").map((l) => l.match(PDF_LINE_RE)).filter(Boolean)
