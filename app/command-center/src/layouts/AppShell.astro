@@ -154,6 +154,10 @@ const deptIcon = (id: string) =>
       </div>
     </div>
     <script>
+      import { startProductAnalytics } from "../lib/product-analytics";
+      // Anonymous page views to the Pro Exteriors PostHog project (production host only).
+      startProductAnalytics(["cc.proexteriorsus.net"], "cc");
+
       // Sidebar collapse: more work surface for wide boards (Friday WIP/AR).
       // Preference persists per browser via localStorage.
       document.getElementById("rail-toggle")?.addEventListener("click", () => {
