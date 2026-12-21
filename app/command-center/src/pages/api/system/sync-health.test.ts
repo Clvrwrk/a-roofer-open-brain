@@ -39,9 +39,10 @@ it('continues platform and supplier monitoring while exposing uncommissioned bus
  const body=await response.json();expect(body.health.map((h:any)=>h.component_key)).toEqual(['int.companycam']);expect(body.scope.providers).toHaveLength(5);expect(body.scope.destinations).toHaveLength(5);expect(body.scope.gaps).toHaveLength(0);
 });
 
-it('reports Sentry rate limiting as its own status and stops after one refused send',async()=>{
+it('acknowledges the outbox without sending sync-health events to Sentry (lean loop)',async()=>{
  const events=[{event_id:'e1',component_key:'fixture',incident_id:'I1'},{event_id:'e2',component_key:'fixture',incident_id:'I2'}];
- const update=vi.fn();
+ const eq=vi.fn().mockResolvedValue({error:null});
+ const update=vi.fn(()=>({eq}));
  const db={rpc:vi.fn().mockResolvedValue({data:{pending:2,oldestPendingAt:new Date().toISOString()},error:null}),from:(table:string)=>{
   if(table==='integration_sync_events')return {select:(cols:string)=>cols==='incident_id'?{in:()=>({not:async()=>({data:[],error:null})})}:{is:()=>({not:()=>({order:()=>({limit:async()=>({data:events,error:null})})})})},update};
   return {select:()=>({order:async()=>({data:[],error:null})})};
@@ -51,6 +52,6 @@ it('reports Sentry rate limiting as its own status and stops after one refused s
  const send=vi.spyOn(sender,'sendSyncHealthEventStatus').mockResolvedValue('rate_limited');
  const response=await POST({locals:{actor:{type:'service_agent',id:'ob-auditor'}}} as any);
  const body=await response.json();
- expect(response.status).toBe(503);expect(body.status).toBe('sentry_rate_limited');expect(body.rateLimited).toBe(true);
- expect(send).toHaveBeenCalledTimes(1);expect(update).not.toHaveBeenCalled();
+ expect(send).not.toHaveBeenCalled();expect(update).toHaveBeenCalledTimes(2);
+ expect(body.rateLimited).not.toBe(true);expect(body.status).not.toBe('sentry_rate_limited');
 });
