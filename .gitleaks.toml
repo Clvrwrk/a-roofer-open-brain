@@ -1,0 +1,9 @@
+# gitleaks config: default rules plus exact-value allowlist entries.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public client keys"
+# The PostHog "Pro Exteriors" project key (phc_) is PostHog's public client key, meant to ship in browser code
+# (app/command-center/src/lib/product-analytics.ts). It can only send events, not read them. Exact value only.
+regexes = ['''^phc_uzV4xRJxjY5hN2zum3cKsW3CQ9RREFaqQYA6UMYXYakN$''']
