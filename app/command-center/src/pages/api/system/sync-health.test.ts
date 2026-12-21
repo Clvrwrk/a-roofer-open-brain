@@ -20,7 +20,7 @@ it('returns unavailable when an alert was accepted but the durable acknowledgeme
  }};
  client.create.mockReturnValue({client:db});
  const sender=await import('@lib/sync-health');
- vi.spyOn(sender,'sendSyncHealthEvent').mockResolvedValue(true);
+ vi.spyOn(sender,'sendSyncHealthEventStatus').mockResolvedValue('ok');
  const response=await POST({locals:{actor:{type:'service_agent',id:'ob-auditor'}}} as any);
  expect(response.status).toBe(503);expect((await response.json()).healthy).toBe(false);
 });
@@ -37,4 +37,20 @@ it('continues platform and supplier monitoring while exposing uncommissioned bus
  expect(db.rpc).toHaveBeenCalledWith('record_integration_probe',{p_component:'api.edge-health.acculynx-webhook',p_ok:false,p_code:'probe_failed'});
  expect(db.rpc).not.toHaveBeenCalledWith('record_integration_probe',expect.objectContaining({p_component:'runtime:systemd.openbrain-maya-gate'}));
  const body=await response.json();expect(body.health.map((h:any)=>h.component_key)).toEqual(['int.companycam']);expect(body.scope.providers).toHaveLength(5);expect(body.scope.destinations).toHaveLength(5);expect(body.scope.gaps).toHaveLength(0);
+});
+
+it('reports Sentry rate limiting as its own status and stops after one refused send',async()=>{
+ const events=[{event_id:'e1',component_key:'fixture',incident_id:'I1'},{event_id:'e2',component_key:'fixture',incident_id:'I2'}];
+ const update=vi.fn();
+ const db={rpc:vi.fn().mockResolvedValue({data:{pending:2,oldestPendingAt:new Date().toISOString()},error:null}),from:(table:string)=>{
+  if(table==='integration_sync_events')return {select:(cols:string)=>cols==='incident_id'?{in:()=>({not:async()=>({data:[],error:null})})}:{is:()=>({not:()=>({order:()=>({limit:async()=>({data:events,error:null})})})})},update};
+  return {select:()=>({order:async()=>({data:[],error:null})})};
+ }};
+ client.create.mockReturnValue({client:db});
+ const sender=await import('@lib/sync-health');
+ const send=vi.spyOn(sender,'sendSyncHealthEventStatus').mockResolvedValue('rate_limited');
+ const response=await POST({locals:{actor:{type:'service_agent',id:'ob-auditor'}}} as any);
+ const body=await response.json();
+ expect(response.status).toBe(503);expect(body.status).toBe('sentry_rate_limited');expect(body.rateLimited).toBe(true);
+ expect(send).toHaveBeenCalledTimes(1);expect(update).not.toHaveBeenCalled();
 });
