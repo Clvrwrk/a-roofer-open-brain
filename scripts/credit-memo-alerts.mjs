@@ -8,6 +8,9 @@
 //   node scripts/credit-memo-alerts.mjs --dry-run   # print the messages, post and record nothing
 import { pathToFileURL } from "node:url";
 
+// #accounting-credit-memos, by id (Chris, 2026-12-22). Not read from the environment: the agent
+// host's SLACK_ACCOUNTING_CREDIT_MEMOS_CHANNEL_ID points at #all-pe-command-center.
+const CHANNEL = "C0BD4EW4RU4";
 const SITE = "https://cc.proexteriorsus.net";
 const VENDOR = { "abc-supply": "ABC Supply", srs: "SRS Distribution", qxo: "QXO" };
 const STAGE = {
@@ -63,7 +66,6 @@ async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: KEY } = process.env;
   const token = (process.env.CASEY_MORGAN_BOT_TOKEN || process.env.SLACK_BOT_TOKEN || "").trim();
-  const channel = process.env.SLACK_ACCOUNTING_CREDIT_MEMOS_CHANNEL_ID || "C0BD4EW4RU4";
   if (!SUPABASE_URL || !KEY) throw new Error("missing SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
   if (!token && !dryRun) throw new Error("missing CASEY_MORGAN_BOT_TOKEN / SLACK_BOT_TOKEN");
 
@@ -84,7 +86,7 @@ async function main() {
     const res = await fetch("https://slack.com/api/chat.postMessage", {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json; charset=utf-8" },
-      body: JSON.stringify({ channel, text, unfurl_links: false }),
+      body: JSON.stringify({ channel: CHANNEL, text, unfurl_links: false }),
     });
     const body = await res.json();
     if (!body.ok) throw new Error(`slack: ${body.error}`);
