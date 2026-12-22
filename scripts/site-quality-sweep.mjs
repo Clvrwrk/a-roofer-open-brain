@@ -37,7 +37,7 @@
 import { fileURLToPath } from "node:url";
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, relative, extname, dirname } from "node:path";
-import { execSync } from "node:child_process";
+import { checkAtRiskColumn, checkDeployDrift, checkReceivedCredits, createReader, latestMain } from "./lib-site-sweep-checks.mjs";
 
 const REPO = process.env.SWEEP_REPO_ROOT || join(dirname(fileURLToPath(new URL(import.meta.url))), "..");
 const SRC = join(REPO, "app/command-center/src");
@@ -156,10 +156,7 @@ if (!STATIC_ONLY) {
   } else {
     const body = await h.res.json().catch(() => ({}));
     if (body.status !== "ok") add("error", "live", `/healthz status is "${body.status}", expected "ok"`);
-    let head = "";
-    try { head = execSync("git rev-parse origin/main", { cwd: REPO }).toString().trim(); } catch {}
-    if (head && body.buildCommit && !String(body.buildCommit).startsWith(head.slice(0, 7)))
-      add("warn", "live", `deployed buildCommit ${String(body.buildCommit).slice(0, 7)} != origin/main ${head.slice(0, 7)} — deploy drift`);
+    checkDeployDrift(body.buildCommit, latestMain(REPO), add);
     if (h.ms > 3000) add("warn", "live", `/healthz slow: ${h.ms}ms`);
   }
 
@@ -201,18 +198,7 @@ if (!STATIC_ONLY) {
   if (!dbUrl || !dbKey) {
     add("warn", "db", "no SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY — skipped all DB checks (set them to enable money-truth coverage)");
   } else {
-    const hdrs = { apikey: dbKey, authorization: `Bearer ${dbKey}`, accept: "application/json" };
-    // exact count via Content-Range; rows[] carries at most `sample` examples
-    const q = async (path, sample = 0) => {
-      try {
-        const res = await fetch(`${dbUrl}/rest/v1/${path}`, {
-          headers: { ...hdrs, prefer: "count=exact", range: `0-${Math.max(sample - 1, 0)}` },
-        });
-        if (!res.ok) return { error: `${res.status} ${(await res.text()).slice(0, 160)}` };
-        const total = Number(String(res.headers.get("content-range") || "").split("/")[1]);
-        return { count: Number.isFinite(total) ? total : 0, rows: sample ? await res.json() : [] };
-      } catch (e) { return { error: String(e) }; }
-    };
+    const q = createReader({ url: dbUrl, key: dbKey });
     const today = new Date().toISOString().slice(0, 10);
 
     // 1 · a claim line that became money with no agreement citation behind it (mig 248)
@@ -221,41 +207,27 @@ if (!STATIC_ONLY) {
     else if (uncited.count > 0)
       add("error", "db", `${uncited.count} discrepancy line(s) carry no office/agreement citation — money without provenance (e.g. ${uncited.rows.map((r) => `${r.invoice_number}/${r.item_number}`).join(", ")})`);
 
-    // 2 · a credit came back but the claim lines never settled, so at_risk still counts it (mig 246)
-    //     v_invoice_audit_invoice is computed per row (playbook 9): one unfiltered at_risk>0 read
-    //     (~2 s, shared with check 3) and intersect here — the previous `invoice_number=in.(…500)`
-    //     filter on the computed column blew the 8 s statement_timeout every night (docs/109 F16).
-    const received = await q("credit_memo_requests?status=eq.received&select=invoice_number", 500);
-    const atRisk = await q("v_invoice_audit_invoice?at_risk=gt.0&select=invoice_number,at_risk", 2000);
-    if (received.error) add("error", "db", `received-credit check failed: ${received.error}`);
-    else if (atRisk.error) add("error", "db", `received-credit check failed: ${atRisk.error}`);
-    else if (received.rows.length) {
-      const nums = new Set(received.rows.map((r) => r.invoice_number).filter(Boolean));
-      const strandedRows = atRisk.rows.filter((r) => nums.has(r.invoice_number));
-      if (strandedRows.length > 0)
-        add("error", "db", `${strandedRows.length} received credit memo(s) still counted as money owed — mark-received did not settle the lines (e.g. ${strandedRows.slice(0, 5).map((r) => `${r.invoice_number} $${r.at_risk}`).join(", ")})`);
-    }
+    // 2 · a credit came back but the claim lines never settled, so at_risk still counts it (mig 246);
+    //     also catches recovered money reading $0. Reads only invoices with a received credit.
+    await checkReceivedCredits(q, add);
 
     // 3 · a money column reading $0 everywhere while the work that feeds it exists.
-    //     This is the at_risk/credit_memo_amount failure mode: $0 looks like success.
-    const disputed = await q("v_invoice_line_audit_current?audit_status=eq.disputed&select=invoice_line_id");
-    const recovered = await q("v_invoice_audit_invoice?credit_memo_amount=gt.0&select=invoice_number");
-    if (!disputed.error && !atRisk.error && disputed.count > 0 && atRisk.count === 0)
-      add("error", "db", `at_risk is $0 on every invoice while ${disputed.count} disputed line(s) exist — the column has gone structurally dead`);
-    if (!recovered.error && !received.error && received.rows?.length > 0 && recovered.count === 0)
-      add("error", "db", `credit_memo_amount is $0 on every invoice while ${received.rows.length} credit memo(s) are marked received — recovered money is invisible`);
+    //     This is the at_risk failure mode: $0 looks like success.
+    await checkAtRiskColumn(q, add);
 
     // 4 · an expired agreement still flagged active is still pricing invoices today.
     //     Only agreements whose renewal_mode is `expires` can lapse; `evergreen` (the default,
     //     mig 270 / 277) stays in force until a newer list supersedes it, so expiry_date is
     //     documentary there and must not warn (CONVENTIONS §10b).
     const expired = await q(`price_agreements?is_active=is.true&renewal_mode=eq.expires&expiry_date=lt.${today}&select=agreement_number,expiry_date&order=expiry_date.asc`, 5);
-    if (!expired.error && expired.count > 0)
+    if (expired.error) add("error", "db", `expired-agreement check failed: ${expired.error}`);
+    else if (expired.count > 0)
       add("warn", "db", `${expired.count} active price agreement(s) with renewal_mode=expires are past expiry and may still be pricing invoices (oldest: ${expired.rows.map((r) => `${r.agreement_number || "unnumbered"} exp ${r.expiry_date}`).join(", ")})`);
 
     // 5 · an agreement with no source document cannot be shown to a vendor in a dispute
     const noPdf = await q("price_agreements?is_active=is.true&source_pdf_url=is.null&select=agreement_number", 5);
-    if (!noPdf.error && noPdf.count > 0)
+    if (noPdf.error) add("error", "db", `agreement-source-document check failed: ${noPdf.error}`);
+    else if (noPdf.count > 0)
       add("warn", "db", `${noPdf.count} active price agreement(s) have no source PDF on file — a claim citing them has no document to show`);
   }
 }
