@@ -22,6 +22,11 @@ set -a
 [ -f "$HOME/.config/cleverwork/ob_readonly.env" ] && . "$HOME/.config/cleverwork/ob_readonly.env"
 set +a
 
+# Credit memo notices for accounting (docs/133). Runs first and never blocks the sweep; an
+# undelivered notice stays queued in the database and goes out the next morning.
+node "$REPO_ROOT/scripts/credit-memo-alerts.mjs" 2>&1 | tee -a "$LOG_DIR/credit-memo-alerts.log" \
+  || echo "credit-memo-alerts FAILED"
+
 # SWEEP_REPO_ROOT is what the sweep's own static analysis walks.
 export SWEEP_REPO_ROOT="$REPO_ROOT"
 node "$REPO_ROOT/scripts/site-quality-sweep.mjs" "$@" 2>&1 | tee -a "$LOG_DIR/site-sweep.log"

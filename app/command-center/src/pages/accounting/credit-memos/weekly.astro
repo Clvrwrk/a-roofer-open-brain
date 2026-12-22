@@ -167,7 +167,7 @@ const reasonFor = (l: CmLine) => {
         <a class="cmw-btn cmw-secondary" href="/accounting/invoice-audit">← Invoice Audit</a>
       </div>
     </div>
-    <p class="cmw-note">Vendor-specific request emails build from <b>approved</b> invoices only (docs/81 decision 8). Approve or un-approve invoices from the Invoice Audit dashboard. Drafts below are awaiting approval and are excluded from the email.</p>
+    <p class="cmw-note">The audit adds new findings to each vendor's request every Tuesday until the request is sent. Check the email below, send it, then choose <b>Mark sent</b>. A draft is an invoice someone took out of the email; it stays out until it is approved again.</p>
 
     {receiptsPendingReview > 0 && (
       <p class="cmw-note cmw-warn"><b>{receiptsPendingReview} received credit memo(s) need review</b> — the line-by-line audit (original invoice vs credit, with sales tax broken out) lives on the chase surface: <a href={`/accounting/credit-memos/sent${vendorParam ? `?vendor=${encodeURIComponent(vendorParam)}` : ""}`}>review in Sent CM →</a></p>

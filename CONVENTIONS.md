@@ -160,6 +160,8 @@ Both vendor arms are now at parity (migration 279) — the two divergences that 
 
 Full contract: [`docs/105-price-agreement-silo-rules.md`](docs/105-price-agreement-silo-rules.md).
 
+**Who does what (Chris, 2026-12-22, [`docs/133`](docs/133-invoice-audit-runs-to-the-send.md)).** Everything up to the vendor credit memo request is automatic, weekly, and adds to one open request per vendor. A person verifies that request and marks it sent; no agent sends it or marks it sent. Incoming credits match **pre-tax** and exactly, or they wait for a person. A payment hold is proposed by the 14-day alert and placed only by a person.
+
 ## 10c. UOM & pricing normalization (the unit every comparison happens in)
 
 §10b decides *which* agreement price may meet a line. This decides *what unit* the comparison happens in. Read it before touching any price comparison.
