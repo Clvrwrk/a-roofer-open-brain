@@ -6,6 +6,7 @@ import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "@fontsource/inter/800.css";
 import "../styles/global.css";
+import BrandHead from "../components/BrandHead.astro";
 import { getCommandCenterUser, isWorkOsConfigured } from "@lib/auth";
 import { type LiveDepartmentSurface } from "@lib/live-work";
 import { navHome, navDepartments, activeDepartmentId, isLeafActive } from "@lib/nav";
@@ -54,7 +55,7 @@ const deptIcon = (id: string) =>
     <meta charset="UTF-8" />
     <meta name="description" content="Open Brain Command Center" />
     <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <BrandHead />
     <title>{title} | Open Brain</title>
   </head>
   <body>
@@ -64,9 +65,12 @@ const deptIcon = (id: string) =>
     </script>
     <div class="app-frame">
       <aside class="side-rail" aria-label="Department navigation">
-        <a class="brand-lockup" href="/">
-          <img src="/pro-exteriors-logo.svg" alt="Pro Exteriors" width="160" height="58" />
+        <a class="brand-lockup" href="/" aria-label="Pro Exteriors home">
+          <span class="logo-tile">
+            <img src="/logo/logo-horizontal-light.svg" alt="" width="156" height="71" />
+          </span>
         </a>
+        <div class="rail-divider" role="presentation"></div>
 
         <nav class="primary-nav" aria-label="Primary">
           <a class:list={["nav-link", "nav-home", homeActive && "is-active"]} href={navHome.href} aria-current={homeActive ? "page" : undefined}>

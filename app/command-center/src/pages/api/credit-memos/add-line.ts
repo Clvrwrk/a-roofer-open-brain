@@ -10,6 +10,7 @@ import { actorCanAccessDepartment, buildUnauthorizedResponse, hasPermission } fr
 import { jsonApiResponse } from "@lib/agent-api";
 import { invalidateInvoiceAuditSummaryCache } from "@lib/invoice-audit";
 import { createServerSupabaseClient } from "@lib/supabase.server";
+import { resolveVendorClaimCitation } from "@lib/vendor-claim-citation";
 
 export const prerender = false;
 
@@ -80,10 +81,25 @@ export const POST: APIRoute = async ({ locals, request }) => {
   // line must name the price agreement used to challenge the invoiced amount).
   let officeId: string | null = null;
   let officeName: string | null = null;
+  let agreementId: string | null = null;
   let agreementNumber: string | null = null;
   let agreementEffective: string | null = null;
   let agreementExpiry: string | null = null;
-  {
+  if (vendorSlug !== "abc-supply") {
+    // The lookups below only cover ABC's tables. A failed lookup must not block the
+    // reviewer's click (mig 248); the line is saved uncited and the daily sweep reports it.
+    try {
+      const c = await resolveVendorClaimCitation(client, { lineId, negotiatedPrice: line.negotiated_price });
+      officeId = c.officeId;
+      officeName = c.officeName;
+      agreementId = c.agreementId;
+      agreementNumber = c.agreementNumber;
+      agreementEffective = c.agreementEffective;
+      agreementExpiry = c.agreementExpiry;
+    } catch (error) {
+      console.error("[credit-memos/add-line] vendor citation lookup failed", invoiceNumber, (error as Error).message);
+    }
+  } else {
     const { data: officeRows } = await client.from("mv_invoice_pricing_office").select("office_id").eq("invoice_number", invoiceNumber).limit(1);
     officeId = (officeRows as any[] | null)?.[0]?.office_id ?? null;
     if (officeId) {
@@ -91,6 +107,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
       officeName = (oRows as any[] | null)?.[0]?.name ?? null;
     }
     if (line.negotiated_agreement_id != null) {
+      agreementId = String(line.negotiated_agreement_id);
       const { data: agRows } = await client
         .from("abc_price_agreements")
         .select("agreement_number, effective_date, expiry_date")
@@ -138,7 +155,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
         variance_ext: line.variance_ext,
         office_id: officeId,
         office_name: officeName,
-        agreement_id: line.negotiated_agreement_id ?? null,
+        agreement_id: agreementId,
         agreement_number: agreementNumber,
         agreement_effective: agreementEffective,
         agreement_expiry: agreementExpiry,
@@ -163,7 +180,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
         variance_ext: line.variance_ext,
         office_id: officeId,
         office_name: officeName,
-        agreement_id: line.negotiated_agreement_id ?? null,
+        agreement_id: agreementId,
         agreement_number: agreementNumber,
         agreement_effective: agreementEffective,
         agreement_expiry: agreementExpiry,
