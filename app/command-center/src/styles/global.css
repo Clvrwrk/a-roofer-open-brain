@@ -1,4 +1,5 @@
 @import "./pe-tokens.css";
+@import "./cc-surface-semantics.css";
 
 :root {
   color-scheme: light;
@@ -149,7 +150,7 @@ body.rail-collapsed .side-rail {
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid var(--border, #d0d5dd);
+  border: 1px solid var(--border, var(--pe-hair-strong));
   border-radius: 8px;
   background: transparent;
   color: inherit;
@@ -162,7 +163,7 @@ body.rail-collapsed .side-rail {
 }
 
 .rail-toggle:hover {
-  border-color: #98a2b3;
+  border-color: var(--pe-text-faint);
 }
 
 .side-rail {
@@ -338,7 +339,7 @@ body.rail-collapsed .side-rail {
 
 .dept-summary:hover {
   background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  color: var(--on-panel);
 }
 
 .dept-label {
@@ -357,7 +358,7 @@ body.rail-collapsed .side-rail {
 }
 
 .dept[open] > .dept-summary {
-  color: #ffffff;
+  color: var(--on-panel);
 }
 
 .dept-items {
@@ -383,13 +384,13 @@ body.rail-collapsed .side-rail {
 a.dept-link:hover {
   background: rgba(255, 255, 255, 0.1);
   border-left-color: rgba(255, 255, 255, 0.4);
-  color: #ffffff;
+  color: var(--on-panel);
 }
 
 a.dept-link.is-active {
   background: rgba(255, 255, 255, 0.14);
   border-left-color: var(--accent);
-  color: #ffffff;
+  color: var(--on-panel);
   font-weight: 600;
 }
 
@@ -603,10 +604,10 @@ main {
 }
 
 .gap-alert {
-  border: 1px solid #fecaca;
+  border: 1px solid var(--pe-color-accent-200);
   border-radius: var(--radius);
-  background: #fff1f2;
-  color: #7f1d1d;
+  background: var(--pe-color-accent-50);
+  color: var(--pe-color-status-light-critical);
   padding: 12px 14px;
   font-size: 13px;
   font-weight: 800;
@@ -669,7 +670,7 @@ main {
 }
 
 .metric-critical {
-  border-color: #fecaca;
+  border-color: var(--pe-color-accent-200);
 }
 
 .branch-gap-strip {
@@ -721,7 +722,7 @@ main {
 }
 
 .product-card[data-source-status="error"] {
-  border-color: #fecaca;
+  border-color: var(--pe-color-accent-200);
 }
 
 .product-card-heading {
@@ -866,7 +867,7 @@ main {
 .segment.is-active {
   border-color: var(--primary);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-panel);
 }
 
 .select-label {
@@ -1001,45 +1002,45 @@ main {
 .status-scheduled,
 .health-ready {
   background: var(--info-soft);
-  color: #053b78;
+  color: var(--pe-link);
 }
 
 .status-queued,
 .status-running,
 .health-watch {
   background: var(--accent-soft);
-  color: #6e4300;
+  color: var(--pe-color-status-light-warning);
 }
 
 .status-needs_review {
-  background: #fee2e2;
-  color: #7f1d1d;
+  background: var(--pe-status-critical-bg);
+  color: var(--pe-color-status-light-critical);
 }
 
 .status-blocked,
 .health-blocked {
-  background: #fee2e2;
-  color: #7f1d1d;
+  background: var(--pe-status-critical-bg);
+  color: var(--pe-color-status-light-critical);
 }
 
 .gap-critical {
-  background: #fee2e2;
-  color: #7f1d1d;
+  background: var(--pe-status-critical-bg);
+  color: var(--pe-color-status-light-critical);
 }
 
 .gap-blocked {
   background: var(--accent-soft);
-  color: #6e4300;
+  color: var(--pe-color-status-light-warning);
 }
 
 .gap-review {
   background: var(--info-soft);
-  color: #053b78;
+  color: var(--pe-link);
 }
 
 .status-done {
-  background: #d1fae5;
-  color: #064e3b;
+  background: var(--pe-status-good-bg);
+  color: var(--pe-color-status-light-good);
 }
 
 .variance-hot {
@@ -1060,7 +1061,7 @@ main {
 .row-action:hover {
   border-color: var(--primary);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-panel);
 }
 
 .detail-panel {
@@ -1154,7 +1155,7 @@ main {
   border: 0;
   border-radius: var(--radius);
   padding: 10px 14px;
-  color: #ffffff;
+  color: var(--on-panel);
   font-weight: 800;
 }
 
@@ -1501,7 +1502,7 @@ main {
   min-height: 680px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: #eef2f7;
+  background: var(--pe-surface-sunken);
   overflow: hidden;
 }
 
@@ -1612,7 +1613,7 @@ main {
 .vendor-map-legend i.legend-ring {
   width: 13px;
   height: 13px;
-  background: #ffffff;
+  background: var(--panel);
   border: 3px solid currentColor;
   box-sizing: border-box;
 }
@@ -1640,8 +1641,8 @@ main {
 
 /* Cluster count pill parked beside a single-vendor badge. */
 .vendor-cluster-count {
-  background: #ffffff;
-  border: 1.5px solid #0f172a;
+  background: var(--panel);
+  border: 1.5px solid var(--pe-text);
   border-radius: 999px;
   padding: 0 4px;
   line-height: 14px;
@@ -1684,18 +1685,18 @@ main {
   padding: 2px 9px;
   font-size: 11px;
   font-weight: 700;
-  background: #eef2f7;
-  color: #475569;
+  background: var(--pe-surface-sunken);
+  color: var(--pe-text-secondary);
 }
 
 .vmpop-chip.chip-ok {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--pe-status-good-bg);
+  color: var(--pe-color-status-light-good);
 }
 
 .vmpop-chip.chip-muted {
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--pe-surface-raised);
+  color: var(--pe-text-tertiary);
 }
 
 .vmpop-chip.chip-status {
@@ -1703,13 +1704,13 @@ main {
 }
 
 .vmpop-chip.chip-pa {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: var(--pe-color-navy-50);
+  color: var(--pe-color-viz-light-2);
 }
 
 .vmpop-chip.chip-expired {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--pe-status-critical-bg);
+  color: var(--pe-color-status-light-critical);
 }
 
 .vmpop-kpis {
@@ -1720,7 +1721,7 @@ main {
 }
 
 .vmpop-kpi {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pe-hair);
   border-radius: 8px;
   padding: 7px 6px;
   text-align: center;
@@ -1743,15 +1744,15 @@ main {
 }
 
 .vmpop-kpi.tone-ok strong {
-  color: #15803d;
+  color: var(--pe-color-status-light-good);
 }
 
 .vmpop-kpi.tone-bad strong {
-  color: #dc2626;
+  color: var(--pe-color-status-light-critical);
 }
 
 .vmpop-kpi.tone-warn strong {
-  color: #b45309;
+  color: var(--pe-color-status-light-warning);
 }
 
 .vmpop-section {
@@ -1769,12 +1770,12 @@ main {
   margin-bottom: 10px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--pe-surface-raised);
   font-size: 13px;
 }
 
 .vmpop-contact a {
-  color: var(--accent, #2563eb);
+  color: var(--accent, var(--pe-color-viz-light-3));
   font-weight: 600;
   text-decoration: none;
 }
@@ -1800,7 +1801,7 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pe-hair);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 13px;
@@ -1810,21 +1811,21 @@ main {
 }
 
 a.vmpop-link:hover {
-  border-color: var(--accent, #2563eb);
-  background: #f0f6ff;
-  color: var(--accent, #2563eb);
+  border-color: var(--accent, var(--pe-color-viz-light-3));
+  background: var(--pe-color-navy-50);
+  color: var(--accent, var(--pe-color-viz-light-3));
 }
 
 .vmpop-link.is-soon {
-  color: #94a3b8;
+  color: var(--pe-text-faint);
   cursor: default;
 }
 
 .vmpop-link small {
   border-radius: 999px;
   padding: 1px 7px;
-  background: #f1f5f9;
-  color: #94a3b8;
+  background: var(--pe-surface-raised);
+  color: var(--pe-text-faint);
   font-size: 9px;
   font-weight: 800;
   text-transform: uppercase;
@@ -1833,7 +1834,7 @@ a.vmpop-link:hover {
 .vmpop-assign {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--pe-hair);
 }
 
 .vmpop-assign-now {
@@ -1850,12 +1851,12 @@ a.vmpop-link:hover {
 
 .vmpop-select {
   width: 100%;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--pe-hair-strong);
   border-radius: 8px;
   padding: 7px 9px;
   font-size: 13px;
   font-family: inherit;
-  background: #fff;
+  background: var(--panel);
   color: var(--text-primary);
 }
 
@@ -1865,8 +1866,8 @@ a.vmpop-link:hover {
   border: none;
   border-radius: 8px;
   padding: 8px 10px;
-  background: var(--accent, #2563eb);
-  color: #fff;
+  background: var(--accent, var(--pe-color-viz-light-3));
+  color: var(--on-panel);
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
@@ -1927,20 +1928,20 @@ a.vmpop-link:hover {
 
 .marker-needs_office_route,
 .marker-agreement_expired {
-  background: #fef3c7;
-  color: #78350f;
+  background: var(--pe-status-warning-bg);
+  color: var(--pe-color-status-light-warning);
 }
 
 .marker-missing_branch_pricing,
 .territory-gate-chip[data-gate="blocked"] {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--pe-status-critical-bg);
+  color: var(--pe-color-status-light-critical);
 }
 
 .marker-vendor_brand,
 .territory-gate-chip[data-gate="approved"] {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--pe-status-good-bg);
+  color: var(--pe-color-status-light-good);
 }
 
 .vendor-detail-list {
@@ -2030,23 +2031,23 @@ a.vmpop-link:hover {
 }
 
 .status-covered {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--pe-status-good-bg);
+  color: var(--pe-color-status-light-good);
 }
 
 .status-overlap_pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--pe-status-warning-bg);
+  color: var(--pe-color-status-light-warning);
 }
 
 .status-out_of_boundary {
-  background: #ffedd5;
-  color: #9a3412;
+  background: var(--pe-status-warning-bg);
+  color: var(--pe-color-status-light-serious);
 }
 
 .status-unclassified {
-  background: #e2e8f0;
-  color: #334155;
+  background: var(--pe-hair);
+  color: var(--pe-text-secondary);
 }
 
 .line-direct-entry span {
@@ -2323,7 +2324,7 @@ a.vmpop-link:hover {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
-  border: 1px solid #f1c36d;
+  border: 1px solid var(--pe-wayfinding);
   border-left: 4px solid var(--accent);
   border-radius: var(--radius);
   background: var(--accent-soft);
@@ -3233,7 +3234,7 @@ a.vmpop-link:hover {
 
 .accounting-dashboard-tile[data-readiness="partial"] .status-badge {
   background: var(--info-soft);
-  color: #053b78;
+  color: var(--pe-link);
 }
 
 .live-department-hero,
@@ -3854,12 +3855,12 @@ a.vmpop-link:hover {
 
 .priority-high {
   background: var(--accent-soft);
-  color: #6e4300;
+  color: var(--pe-color-status-light-warning);
 }
 
 .priority-normal {
   background: var(--info-soft);
-  color: #053b78;
+  color: var(--pe-link);
 }
 
 .priority-low {
@@ -4281,7 +4282,7 @@ a.vmpop-link:hover {
 }
 
 .pf-priority-high {
-  background: #fde2e2;
+  background: var(--pe-status-critical-bg);
   color: var(--color-error-text);
 }
 
@@ -4507,7 +4508,7 @@ a.vmpop-link:hover {
 
 .pf-status-open {
   background: var(--info-soft);
-  color: #053b78;
+  color: var(--pe-link);
 }
 
 .pf-status-resolved {
@@ -4516,7 +4517,7 @@ a.vmpop-link:hover {
 }
 
 .pf-status-rejected {
-  background: #fde2e2;
+  background: var(--pe-status-critical-bg);
   color: var(--color-error-text);
 }
 
@@ -4712,7 +4713,7 @@ a.vmpop-link:hover {
 }
 .cc-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #2563eb, #16a34a);
+  background: linear-gradient(90deg, var(--pe-color-viz-light-3), var(--pe-color-status-light-good));
   border-radius: 99px;
   transition: width .35s ease;
 }
