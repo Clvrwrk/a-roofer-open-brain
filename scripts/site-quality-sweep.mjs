@@ -75,7 +75,14 @@ const known = (l) => {
 };
 
 // ---------- 1. link graph ----------
-const STATIC_OK = new Set(["/favicon.svg", "/pro-exteriors-logo.svg", "/sw.js", "/manifest.webmanifest", "/robots.txt"]);
+const STATIC_OK = new Set([
+  "/favicon.ico",
+  "/logo/favicon.svg",
+  "/logo/logo-horizontal-light.svg",
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/robots.txt",
+]);
 const linkRx = /href=["'](\/[^"'\s>]*)|fetch\(\s*[`"'](\/[^`"'\s]*)|location\.href\s*=\s*[`"'](\/[^`"'\s?]*)|redirect\([`"'](\/[^`"'\s?]*)/g;
 const scanDirs = ["pages", "components", "scripts", "layouts"].map((d) => join(SRC, d)).filter(existsSync);
 const links = new Map();

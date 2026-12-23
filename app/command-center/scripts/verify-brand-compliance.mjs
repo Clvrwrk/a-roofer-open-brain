@@ -11,7 +11,7 @@
  * - Plus Jakarta Sans
  * - Raw <button> without class / Astro class:
  *
- * Optional (--strict-brand-assets or STRICT_BRAND_ASSETS=1, default off until PEC-1118):
+ * Official assets (--strict-brand-assets or STRICT_BRAND_ASSETS=1; CI default since PEC-1118):
  * - Official ds-v2 favicon/logo paths and head links
  *
  * Usage:
@@ -108,7 +108,12 @@ function collectFindings(root) {
     hard.push({ kind, file, line, detail, message, id: findingId(kind, file, line, detail) });
   };
   const addRatchet = (kind, file, line, detail) => {
-    ratchet.push({ kind, file, line, detail, id: findingId(kind, file, line, detail) });
+    // legacyHex ids omit line numbers so baseline stays valid when CSS shifts (PEC-1118).
+    const id =
+      kind === "legacyHex"
+        ? `${kind}:${file}:0:${detail}`
+        : findingId(kind, file, line, detail);
+    ratchet.push({ kind, file, line, detail, id });
   };
 
   const files = SCAN_DIRS.flatMap((d) => walkFiles(path.join(root, d)));
@@ -160,7 +165,13 @@ function collectFindings(root) {
       }
     }
 
-    if (path.extname(file).toLowerCase() === ".css" || /\.(astro|tsx|jsx|ts|js)$/.test(file)) {
+    // Vendored ds-v2 token source (PEC-1118) — canonical hex literals, not UI debt.
+    const skipLegacyHexRatchet = r === "src/styles/pe-tokens.css";
+
+    if (
+      !skipLegacyHexRatchet &&
+      (path.extname(file).toLowerCase() === ".css" || /\.(astro|tsx|jsx|ts|js)$/.test(file))
+    ) {
       const hexRe = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g;
       let hm;
       while ((hm = hexRe.exec(text))) {

@@ -48,7 +48,7 @@ The authoritative route list is [`src/pages/`](src/pages/), not an exhaustive pr
 
 ```bash
 npm test
-npm run brand:verify
+npm run brand:verify   # ds-v2 strict official logo/favicon paths + hex ratchet
 npm run build
 ```
 
