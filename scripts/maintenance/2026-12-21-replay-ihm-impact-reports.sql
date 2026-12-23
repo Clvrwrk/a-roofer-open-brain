@@ -29,7 +29,7 @@ INSERT INTO public.ihm_impact_reports
 SELECT raw_id, (payload->>'reconMarker_id')::int, (payload->>'reconMarkerReport_id')::bigint,
        payload->>'userEmail', payload->>'userName', payload->>'street', payload->>'city', payload->>'state', payload->>'zipCode',
        (payload->>'lat')::numeric, (payload->>'long')::numeric, coalesce(payload->>'reportUrl', payload->>'report_url'),
-       payload->>'markerStatus', (payload->>'locked')::boolean, pdf_len, pdf_len > 0, payload->>'externalKey',
+       payload->>'markerStatus', (payload->>'locked')::timestamptz, pdf_len, pdf_len > 0, payload->>'externalKey',
        payload - 'reportPdf'
   FROM src;
 
@@ -39,3 +39,7 @@ UPDATE public.ihm_webhook_raw r SET processed = true
                 WHERE i.recon_marker_report_id = (r.payload->>'reconMarkerReport_id')::bigint);
 
 COMMIT;
+
+-- Applied to production 2026-12-21 15:20 UTC: 15 typed rows inserted (one per report id;
+-- queued and finished webhooks share an id), raw 177701 and 178095 marked processed.
+-- After the run every verified impact_report raw row has a typed row.
