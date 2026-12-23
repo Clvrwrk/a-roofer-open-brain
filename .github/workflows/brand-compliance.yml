@@ -23,4 +23,6 @@ jobs:
           node-version: "22"
       - name: Verify ds-v2 brand compliance
         working-directory: app/command-center
-        run: node scripts/verify-brand-compliance.mjs
+        env:
+          STRICT_BRAND_ASSETS: "1"
+        run: node scripts/verify-brand-compliance.mjs --strict-brand-assets

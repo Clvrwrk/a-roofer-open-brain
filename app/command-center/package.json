@@ -22,7 +22,7 @@
     "perf:warm": "node scripts/warm-command-center.mjs",
     "perf:cadence": "node scripts/cadence-command-center.mjs",
     "pec78:db-integration": "node scripts/pec78-db-integration.mjs",
-    "brand:verify": "node scripts/verify-brand-compliance.mjs"
+    "brand:verify": "node scripts/verify-brand-compliance.mjs --strict-brand-assets"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.109",
