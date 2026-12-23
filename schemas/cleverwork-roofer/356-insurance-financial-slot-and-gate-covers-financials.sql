@@ -60,3 +60,7 @@ begin
   return jsonb_build_object('ok', v_n = 0, 'stale_count', v_n, 'stale', v_stale, 'reported', v_url is not null, 'at', now());
 end
 $function$;
+
+-- Keep the gate off the client API (matches the live ACL: postgres + service_role only).
+REVOKE EXECUTE ON FUNCTION public.data_freshness_gate() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.data_freshness_gate() TO service_role;
