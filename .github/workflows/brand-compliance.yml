@@ -1,0 +1,26 @@
+name: Brand compliance (Command Center)
+
+on:
+  pull_request:
+    paths:
+      - "app/command-center/**"
+      - ".github/workflows/brand-compliance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  brand-compliance:
+    name: ds-v2 brand ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify ds-v2 brand compliance
+        working-directory: app/command-center
+        run: node scripts/verify-brand-compliance.mjs
