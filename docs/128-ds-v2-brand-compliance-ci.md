@@ -4,7 +4,7 @@ Linear: **PEC-1111** (UI/UX refresh M1.2). Documentation task **t696u**.
 
 ## Purpose
 
-Fail closed on brand regressions. Official ds-v2 favicons and logos are required in CI (`STRICT_BRAND_ASSETS=1`, PEC-1118). The hex/token ratchet still allows listed legacy debt but blocks new debt (PEC-1119 shrinks the baseline).
+Fail closed on brand regressions. Official ds-v2 favicons and logos are required in CI (`STRICT_BRAND_ASSETS=1`, PEC-1118). PEC-1119 (Layers B+C) cleared the hex/token ratchet baseline; CI now expects **zero** listed legacy debt — any new finding fails the build.
 
 ## What runs
 

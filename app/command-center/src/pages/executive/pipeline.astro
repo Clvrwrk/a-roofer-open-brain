@@ -559,17 +559,17 @@ const locationRows: LocationRow[] = KNOWN_ACCOUNT_KEYS.filter(
     margin-top: 2px;
     font-size: 0.72rem;
     font-weight: 600;
-    color: #1d4ed8;
+    color: var(--pe-color-viz-light-3);
     text-decoration: underline;
     cursor: pointer;
   }
-  .epl-t7-joblink:hover { color: #1e3a8a; }
+  .epl-t7-joblink:hover { color: var(--pe-chart-1); }
   /* Flash the AR-aging job row when the deep-link scrolls to it. */
   .epl-jobs-table tr.epl-job-flash {
     animation: epl-job-flash 2.4s ease-out;
   }
   @keyframes epl-job-flash {
-    0%, 25% { background-color: #fde68a; }
+    0%, 25% { background-color: var(--pe-status-warning-bg); }
     100% { background-color: transparent; }
   }
 </style>
