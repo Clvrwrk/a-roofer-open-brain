@@ -1,4 +1,4 @@
--- Invoice audit weekly run, exact matching, alerts and proposed holds (migration 355).
+-- Invoice audit weekly run, exact matching, alerts and proposed holds (migrations 355 and 357).
 begin;
 create function pg_temp.assert(ok boolean, label text) returns void language plpgsql as
 $$begin if ok is distinct from true then raise exception 'FAIL: %', label; end if; end$$;
@@ -42,7 +42,15 @@ insert into price_agreements (vendor_id, vendor_branch_id, agreement_number, eff
 insert into price_agreement_items (agreement_id, raw_item_number, negotiated_price)
   select id, 'SI', case when effective_date = '2026-06-01' then 15 else 14 end from price_agreements;
 
+-- QXO has no agreements at all: valid as billed, never an exception.
+insert into vendors (slug) values ('qxo');
+insert into vendor_invoices (vendor_id, invoice_number, invoice_date, sub_total, total_due) select id, 'Q1', '2026-12-01', 40, 43 from vendors where slug = 'qxo';
+insert into vendor_invoice_lines (invoice_id, invoice_number, item_number, item_description, ship_qty, price_per_uom, extended_price)
+  select id, 'Q1', 'QX', 'Membrane', 2, 20, 40 from vendor_invoices where invoice_number = 'Q1';
+insert into priced_line (line_id) select id from vendor_invoice_lines where item_number = 'QX';
+
 select credit_memo_weekly_run();
+select pg_temp.assert((select audit_status = 'passed' and decision = 'valid' and approval_note like 'QXO has no price agreements%' from v_invoice_line_audit_current where item_number = 'QX'), 'QXO line passes as billed');
 select pg_temp.assert((pg_temp.req('100-001')).status = 'approved' and (pg_temp.req('100-001')).expected_credit = 20 and (pg_temp.req('100-001')).line_count = 1, 'over-agreement line joins an approved request');
 select pg_temp.assert((select audit_status = 'passed' and decision = 'valid' from v_invoice_line_audit_current where item_number = 'UNDER'), 'under-agreement line passes');
 select pg_temp.assert(not exists (select 1 from invoice_line_audit where item_number in ('NEG','UOM','NOOFFICE','HELD','SX','PARTRET') and invoice_number <> '102-001'), 'exceptions get no decision');
