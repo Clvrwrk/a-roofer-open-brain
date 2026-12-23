@@ -6,6 +6,8 @@
  * never look like a clean one.
  */
 import { execFileSync } from "node:child_process";
+import { statSync } from "node:fs";
+import { join } from "node:path";
 
 const VIEW = "v_invoice_audit_invoice";
 const RECEIVED_LIMIT = 500;
@@ -127,4 +129,15 @@ export function checkDeployDrift(buildCommit, main, add) {
   const deployed = String(buildCommit).slice(0, 7);
   const head = main.head.slice(0, 7);
   if (deployed !== head) add("warn", "live", `deployed buildCommit ${deployed} != origin/main ${head} — deploy drift`);
+}
+
+/** True when an internal link names a file served from the app's public/ folder. */
+export function publicAssetExists(publicDir, link, stat = statSync) {
+  const path = String(link).split("?")[0].split("#")[0];
+  if (!path.startsWith("/") || path === "/" || path.split("/").includes("..")) return false;
+  try {
+    return stat(join(publicDir, path)).isFile();
+  } catch {
+    return false;
+  }
 }

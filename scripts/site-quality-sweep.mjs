@@ -37,15 +37,23 @@
 import { fileURLToPath } from "node:url";
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, relative, extname, dirname } from "node:path";
-import { checkAtRiskColumn, checkDeployDrift, checkReceivedCredits, createReader, latestMain } from "./lib-site-sweep-checks.mjs";
+import { publicAssetExists, checkAtRiskColumn, checkDeployDrift, checkReceivedCredits, createReader, latestMain } from "./lib-site-sweep-checks.mjs";
 
 const REPO = process.env.SWEEP_REPO_ROOT || join(dirname(fileURLToPath(new URL(import.meta.url))), "..");
+// The tree the static checks read. site-sweep.sh points this at an export of origin/main,
+// so a stale host checkout cannot report on code that is no longer live.
 const SRC = join(REPO, "app/command-center/src");
+const PUBLIC = join(REPO, "app/command-center/public");
+// The git checkout used to look up origin/main. Defaults to REPO, which is not a git
+// checkout when REPO is an export.
+const GIT_ROOT = process.env.SWEEP_GIT_ROOT || REPO;
 const PAGES = join(SRC, "pages");
 const SITE = process.env.SWEEP_SITE || "https://cc.proexteriorsus.net";
 const STATIC_ONLY = process.argv.includes("--static");
 const findings = [];
 const add = (sev, area, msg) => findings.push({ severity: sev, area, message: msg });
+if (process.env.SWEEP_TREE_FALLBACK)
+  add("warn", "static", "could not export origin/main — static checks read the host checkout, which may be older than the live code");
 
 const walk = (dir, out = []) => {
   for (const e of readdirSync(dir)) {
@@ -83,6 +91,8 @@ const STATIC_OK = new Set([
   "/manifest.webmanifest",
   "/robots.txt",
 ]);
+// A file served from public/ (favicons, logos, images) is a real target, not a dead link.
+const isPublicAsset = (l) => publicAssetExists(PUBLIC, l);
 const linkRx = /href=["'](\/[^"'\s>]*)|fetch\(\s*[`"'](\/[^`"'\s]*)|location\.href\s*=\s*[`"'](\/[^`"'\s?]*)|redirect\([`"'](\/[^`"'\s?]*)/g;
 const scanDirs = ["pages", "components", "scripts", "layouts"].map((d) => join(SRC, d)).filter(existsSync);
 const links = new Map();
@@ -95,7 +105,7 @@ for (const d of scanDirs) for (const f of walk(d).filter(isCode)) {
 }
 let dangling = 0;
 for (const [l, srcs] of links) {
-  if (!known(l) && !STATIC_OK.has(l) && !l.startsWith("/_")) {
+  if (!known(l) && !STATIC_OK.has(l) && !isPublicAsset(l) && !l.startsWith("/_")) {
     dangling++;
     add("error", "link-graph", `dead internal link ${l} (from ${[...srcs][0]})`);
   }
@@ -163,7 +173,7 @@ if (!STATIC_ONLY) {
   } else {
     const body = await h.res.json().catch(() => ({}));
     if (body.status !== "ok") add("error", "live", `/healthz status is "${body.status}", expected "ok"`);
-    checkDeployDrift(body.buildCommit, latestMain(REPO), add);
+    checkDeployDrift(body.buildCommit, latestMain(GIT_ROOT), add);
     if (h.ms > 3000) add("warn", "live", `/healthz slow: ${h.ms}ms`);
   }
 

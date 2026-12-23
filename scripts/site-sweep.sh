@@ -27,6 +27,19 @@ set +a
 node "$REPO_ROOT/scripts/credit-memo-alerts.mjs" 2>&1 | tee -a "$LOG_DIR/credit-memo-alerts.log" \
   || echo "credit-memo-alerts FAILED"
 
-# SWEEP_REPO_ROOT is what the sweep's own static analysis walks.
+# SWEEP_REPO_ROOT is what the sweep's own static analysis walks. It reads the Command
+# Center as origin/main has it, so the checks describe the code that is live rather than
+# this host's checkout, which only moves when someone pulls it. If the export fails, the
+# sweep falls back to the checkout and says so.
+export SWEEP_GIT_ROOT="$REPO_ROOT"
 export SWEEP_REPO_ROOT="$REPO_ROOT"
+SWEEP_TREE="$(mktemp -d)"
+trap 'rm -rf "$SWEEP_TREE"' EXIT
+if git -C "$REPO_ROOT" fetch --quiet origin +refs/heads/main:refs/remotes/origin/main \
+  && git -C "$REPO_ROOT" archive refs/remotes/origin/main app/command-center | tar -x -C "$SWEEP_TREE"; then
+  export SWEEP_REPO_ROOT="$SWEEP_TREE"
+else
+  echo "site-sweep: could not export origin/main; static checks read the host checkout" >&2
+  export SWEEP_TREE_FALLBACK=1
+fi
 node "$REPO_ROOT/scripts/site-quality-sweep.mjs" "$@" 2>&1 | tee -a "$LOG_DIR/site-sweep.log"

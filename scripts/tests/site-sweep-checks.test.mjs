@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkAtRiskColumn, checkDeployDrift, checkReceivedCredits, createReader, latestMain } from "../lib-site-sweep-checks.mjs";
+import { checkAtRiskColumn, checkDeployDrift, checkReceivedCredits, createReader, latestMain, publicAssetExists } from "../lib-site-sweep-checks.mjs";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const collect = () => {
   const findings = [];
@@ -114,4 +117,16 @@ test("deploy drift: warns on a mismatch or a skipped check, and is quiet on a ma
   assert.match(run("1111111", { head: "abcdef1234" })[0].message, /deploy drift/);
   assert.match(run("abcdef1", { error: "git exited 128" })[0].message, /skipped/);
   assert.match(run("", { head: "abcdef1234" })[0].message, /skipped/);
+});
+
+test("a link to a file in public/ is a real target; a missing file or a path escape is not", () => {
+  const pub = mkdtempSync(join(tmpdir(), "sweep-public-"));
+  mkdirSync(join(pub, "logo"));
+  writeFileSync(join(pub, "logo", "favicon-16.png"), "");
+  assert.equal(publicAssetExists(pub, "/logo/favicon-16.png"), true);
+  assert.equal(publicAssetExists(pub, "/logo/favicon-16.png?v=2#x"), true);
+  assert.equal(publicAssetExists(pub, "/logo/favicon-99.png"), false);
+  assert.equal(publicAssetExists(pub, "/logo"), false);
+  assert.equal(publicAssetExists(pub, "/../etc/passwd"), false);
+  assert.equal(publicAssetExists(pub, "/"), false);
 });
