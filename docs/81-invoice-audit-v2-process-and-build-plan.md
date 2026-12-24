@@ -77,6 +77,8 @@ Rules:
 
 ## 3. Decisions (2026-08-05, Chris)
 
+> **Amended by [`docs/133`](133-invoice-audit-runs-to-the-send.md) (Chris, 2026-12-22).** The Monday human audit and the approval of each credit memo (decisions 3 and 6) are automatic; the one human step is verifying the vendor request and marking it sent. Payment holds return in one form only (decision 1): proposed 14 days after an unanswered request, and placed only when a person confirms.
+
 > **⚠️ Decisions 2 and 14 are SUPERSEDED (Chris, 2026-08-25).** The weekly QB file is **one file per vendor**, not a single cross-vendor file: ABC, SRS and QXO each keep a **separate QB bank register**, so a mixed-vendor export would post one vendor's invoices into another's register. This restores the docs/63 contract (`invoice-payment.ts`: "One file per vendor — a batch spanning N vendors produces N files") and is enforced by `scripts/build-inv-processed-weekly.mjs`, which refuses to write a mixed file. Migration 280.
 >
 > **Also new (Chris, 2026-08-25):** a **negative total IS a credit memo**, whatever the vendor flag says, and never belongs in a QB payables export — it routes to credit-memo reconciliation against its original invoice, or a **CM TBD** line where the original is not yet identified. See `v_credit_memo_tbd` (migration 280).

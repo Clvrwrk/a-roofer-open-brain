@@ -1,10 +1,10 @@
 ---
 type: Account Registry
 title: AccuLynx Account Registry
-description: The 9 AccuLynx accounts (8 production locations/programs + sandbox) and their secret names.
+description: The 10 AccuLynx accounts (9 production locations/programs + sandbox) and their secret names.
 resource: https://supabase.com/dashboard/project/rnhmvcpsvtqjlffpsayu/editor
 tags: [acculynx, accounts, registry, secrets, multi-location]
-timestamp: 2026-06-30T00:00:00Z
+timestamp: 2026-12-22T00:00:00Z
 ---
 
 AccuLynx is a **per-account** API. Each Pro Exteriors location/program is a separate
@@ -18,7 +18,7 @@ the Supabase Edge secret holding its key — **never the value** (hard rule 2).
 `label`, `program`, `state`, `environment` (`production`|`sandbox`), `is_active`,
 `acculynx_company_id` (bound after a probe), `notes`.
 
-# The 9 accounts
+# The 10 accounts
 
 | account_key | env_secret_name | label | state | environment |
 |---|---|---|---|---|
@@ -26,12 +26,16 @@ the Supabase Edge secret holding its key — **never the value** (hard rule 2).
 | `colorado` | `PE_CC_COLORADO_ACCULYNX_API_KEY` | Colorado | CO | production |
 | `georgia` | `PE_CC_GEORGIA_ACCULYNX_API_KEY` | Georgia | GA | production |
 | `kansas_city` | `PE_CC_KANSAS_CITY_ACCULYNX_API_KEY` | Kansas City | KS | production |
+| `oklahoma` | `PE_CC_OAKLAHOMA_ACCULYNX_API_KEY` | Oklahoma | OK | production |
 | `texas` | `PE_CC_TEXAS_ACCULYNX_API_KEY` | Texas | TX | production |
 | `wichita` | `PE_CC_WICHITA_ACCULYNX_API_KEY` | Wichita | KS | production |
 | `insurance_program` | `PE_CC_INSURANCE_PROGRAM_ACCULYNX_API_KEY` | Insurance Program | — | production |
 | `multi_family_commercial` | `PE_CC_MULTI_FAMILY_COMMERCIAL_ACCULYNX_API_KEY` | Multi-Family / Commercial | — | production |
 | `sandbox` | `PE_CC_SANDBOX_ACCULYNX_API_KEY` | Sandbox | — | sandbox |
 
+> The `oklahoma` secret was saved with the spelling `OAKLAHOMA` (migration 356). The registry
+> must match the saved secret name exactly; `account_key` is spelled correctly.
+>
 > The `multi_family_commercial` secret name uses underscores (the AccuLynx UI label
 > has a hyphen); Supabase secret names must be `[A-Z0-9_]`.
 

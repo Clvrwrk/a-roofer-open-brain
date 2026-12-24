@@ -47,9 +47,9 @@ const fmtAssumption = (key: string, v: number) => (pctKeys.has(key) ? String(v) 
       {available && <a class="cfx-btn cfx-btn-primary" href="/api/accounting/cash-flow.xlsx" download title="PE_13WCF_asof-date.xlsx — exactly what this page shows, at this moment">Download workbook</a>}
       <span class="cfx-count">{available ? `as of ${asOf}` : "Data unavailable"}</span>
       <div class="cfx-theme" role="group" aria-label="Theme">
-        <button type="button" data-set-theme="system" class="is-active">System</button>
-        <button type="button" data-set-theme="light">Light</button>
-        <button type="button" data-set-theme="dark">Dark</button>
+        <button type="button" class="cc-theme-btn is-active" data-set-theme="system">System</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="light">Light</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="dark">Dark</button>
       </div>
     </div>
 

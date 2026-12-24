@@ -35,9 +35,9 @@ const TIER_LABEL: Record<string, string> = {
       </label>
       <span class="runtime-pill" data-tone={runtimeTone}><span class="signal-dot" aria-hidden="true"></span>{board.status === "live" ? "Supabase live" : "Supabase pending"}</span>
       <div class="pc-theme" role="group" aria-label="Theme">
-        <button type="button" data-set-theme="system" class="is-active">System</button>
-        <button type="button" data-set-theme="light">Light</button>
-        <button type="button" data-set-theme="dark">Dark</button>
+        <button type="button" class="cc-theme-btn is-active" data-set-theme="system">System</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="light">Light</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="dark">Dark</button>
       </div>
     </div>
 
@@ -94,19 +94,15 @@ const TIER_LABEL: Record<string, string> = {
 
   <style is:global>
     .pc {
-      --bg: #f4f6f9; --panel: #ffffff; --ink: #1c2733; --muted: #6b7886; --line: #e3e8ef;
-      --navy: #11133f; --gold: #eaa221; --green: #137a4d; --green-bg: #e3f5ec;
-      --red: #a51f1f; --teal: #0f766e; --zebra: #f0f1f8;
+      --bg: var(--pe-role-light-surface); --panel: var(--pe-on-accent); --ink: var(--pe-role-light-text); --muted: var(--pe-role-light-text-tertiary); --line: var(--pe-role-light-hair-strong);
+      --navy: var(--pe-band); --gold: var(--pe-wayfinding); --green: var(--pe-color-status-light-good); --green-bg: var(--pe-status-good-bg);
+      --red: var(--pe-color-status-light-critical); --teal: var(--pe-color-status-light-info); --zebra: var(--pe-role-light-surface-sunken);
       display: grid; gap: 14px; background: var(--bg); color: var(--ink);
       margin: calc(-1 * var(--space-4, 16px)) -28px calc(-1 * var(--space-6, 24px));
       padding: 18px 28px 30px; min-height: 70vh;
       font-family: var(--font-sans, Inter, system-ui, sans-serif);
     }
-    .pc[data-theme="dark"] {
-      --bg: #0f141b; --panel: #161d27; --ink: #e6edf5; --muted: #8b98a8; --line: #27313e;
-      --gold: #f2cf6b; --green: #7ee2ad; --green-bg: #123626; --red: #ff8585; --zebra: #1a2230;
-    }
-    .pc .pc-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pc .pc-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pc .pc-title { margin: 0; font-size: 18px; }
     .pc .pc-sub { color: var(--muted); font-size: 12.5px; }
     .pc .pc-spacer { flex: 1; }
@@ -114,7 +110,7 @@ const TIER_LABEL: Record<string, string> = {
     .pc .pc-select { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 12.5px; background: var(--panel); color: var(--ink); }
     .pc .pc-theme { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--panel); }
     .pc .pc-theme button { appearance: none; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; padding: 7px 12px; cursor: pointer; font-family: inherit; }
-    .pc .pc-theme button.is-active { background: var(--navy); color: #fff; }
+    .pc .pc-theme button.is-active { background: var(--navy); color: var(--on-panel); }
     .pc .pc-error { color: var(--red); font-size: 13px; }
     .pc .pc-empty { color: var(--muted); font-size: 13.5px; padding: 20px; text-align: center; border: 1px dashed var(--line); border-radius: 10px; }
     .pc .pc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }

@@ -155,8 +155,8 @@ const agrTitle = agr && agr.source !== "none"
 </AppShell>
 
 <style is:global>
-  :root{ --bg:#f4f6f9; --panel:#fff; --panel2:#f7f8fb; --ink:#1c2733; --muted:#6b7886; --line:#e3e8ef;
-    --green:#137a4d; --green-bg:#e3f5ec; --red:#a51f1f; --red-bg:#fbe2e2; --yellow:#946400; --yellow-bg:#fbf0d4; --grey:#5a6573; --grey-bg:#eceff4; --brand:#5b46d8; }
+  :root{ --bg:var(--pe-role-light-surface); --panel:var(--pe-on-accent); --panel2:var(--pe-role-light-surface-raised); --ink:var(--pe-role-light-text); --muted:var(--pe-role-light-text-tertiary); --line:var(--pe-role-light-hair-strong);
+    --green:var(--pe-color-status-light-good); --green-bg:var(--pe-status-good-bg); --red:var(--pe-color-status-light-critical); --red-bg:var(--pe-status-critical-bg); --yellow:var(--pe-color-status-light-warning); --yellow-bg:var(--pe-status-warning-bg); --grey:var(--pe-role-light-text-secondary); --grey-bg:var(--pe-role-light-surface-sunken); --brand:var(--pe-color-viz-light-3); }
   .cm{font-family:var(--font-sans,Inter,system-ui,sans-serif);color:var(--ink);font-size:13px}
   .cm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap}
   .cm-eyebrow{margin:0 0 4px;font-size:12px}.cm-eyebrow a{color:var(--brand);text-decoration:none}
@@ -184,7 +184,7 @@ const agrTitle = agr && agr.source !== "none"
   .cm-doc-name{font-size:13.5px;font-weight:700}
   .cm-doc-meta{font-size:11.5px;color:var(--muted);line-height:1.5}
   .cm-doc-link{margin-top:6px;align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--brand);text-decoration:none;border:1px solid var(--brand);border-radius:7px;padding:4px 10px;background:var(--panel)}
-  .cm-doc-link:hover{background:#efecfd}
+  .cm-doc-link:hover{background:var(--pe-color-navy-50)}
   .cm-doc-link.is-off{color:var(--muted);border-color:var(--line);background:var(--panel2);cursor:not-allowed}
   .cm-checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
   .cm-check{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.5}
@@ -213,7 +213,7 @@ const agrTitle = agr && agr.source !== "none"
   .cm-act:disabled{opacity:.5;cursor:default}
   .cm-note{color:var(--muted);font-size:11.5px;margin:10px 0 0}
   .cm-empty{color:var(--muted);padding:24px 4px}
-  .cm-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .cm-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color: var(--on-panel);padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
   .cm-toast.show{opacity:1}
 </style>
 
