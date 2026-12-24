@@ -66,7 +66,9 @@ const token = await abcToken();
 let ok = 0, miss = 0;
 const reasons = {};
 const fail = (item, why) => { miss++; reasons[why] = (reasons[why] || 0) + 1; console.log(`  miss ${item}: ${why}`); };
-for (const it of todo) {
+// Four workers share one iterator, so each item is taken once.
+const queue = todo.values();
+const worker = async () => { for (const it of queue) {
   const href = it.images[0].href;
   try {
     const img = await fetch(href, { headers: { Authorization: `Bearer ${token}`, Accept: "image/png,*/*" } });
@@ -90,5 +92,6 @@ for (const it of todo) {
     if (ok % 20 === 0) console.log(`  ${ok}/${todo.length}`);
     await new Promise((r) => setTimeout(r, 80));
   } catch (e) { fail(it.item_number, e.name); }
-}
+} };
+await Promise.all(Array.from({ length: 4 }, worker));
 console.log(`done — stored ${ok}, missed ${miss}`, reasons);
