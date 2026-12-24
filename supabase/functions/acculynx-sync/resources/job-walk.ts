@@ -54,7 +54,7 @@ import { restoreContactParents } from "./contact-parents.ts";
 import { advanceWatermark } from "../lib/watermark.ts";
 import {
   mapInvoiceHeader,
-  mapInvoiceLine,
+  invoiceLineRows,
   mapJobContact,
   mapJobFinancials,
   mapWorksheetItems,
@@ -530,7 +530,9 @@ export async function syncJobWalk(
         const { error: wsError } = wsRows.length
           ? await sb.from("acculynx_job_worksheet_items").upsert(wsRows, { onConflict: "job_id,section_id,item_key" })
           : { error: null };
-        if (wsStatus !== 200 || wsError) {
+        // 204 = the financials has no worksheet (517 jobs answer it every walk; docs/132). Not an error: the rows
+        // already stored are kept, exactly as before, but no walk error is logged.
+        if ((wsStatus !== 200 && wsStatus !== 204) || wsError) {
           await recordWalkError(
             sb, acct.account_key, jobId, "job_worksheet", syncBatchId,
             wsError ? wsError.message : `Worksheet request returned HTTP ${wsStatus}; existing worksheet preserved`, wsStatus,
@@ -686,7 +688,10 @@ export async function syncJobWalk(
 
       // 6. Level 2: per-invoice detail + line items
       for (const stub of invoiceStubs) {
-        if (Date.now() >= deadline) break;
+        if (Date.now() >= deadline) {
+          moneyComplete = false; // details not all read; keep the job eligible for the next pass
+          break;
+        }
         await sleep(PACE_MS);
         const encodedInvoiceId = encodeURIComponent(stub.id);
         const invDetailEndpoint = `/invoices/${encodedInvoiceId}`;
@@ -696,13 +701,21 @@ export async function syncJobWalk(
           fetchFn,
         );
         await archiveRaw(sb, syncBatchId, "invoice_lines", invDetailEndpoint, invDetailStatus, invDetail);
-        const lines: unknown[] = (invDetail as { lineItems?: unknown[] })?.lineItems ??
-          (invDetail as { items?: unknown[] })?.items ?? [];
-        if (lines.length > 0) {
-          const lineCtx = { ...ctxBase, job_id: jobId, invoice_id: stub.id };
-          const lineRows = lines.map((l: any) => mapInvoiceLine(l, lineCtx));
+        if (invDetailStatus !== 200) {
+          // Same rule as the invoice list above: an unread detail leaves the observation incomplete.
+          moneyComplete = false;
+          await recordWalkError(
+            sb, acct.account_key, jobId, "invoice_lines", syncBatchId,
+            `Invoice detail ${stub.id} returned HTTP ${invDetailStatus}; lines not read`, invDetailStatus,
+          );
+        }
+        const lineRows = invDetailStatus === 200
+          ? invoiceLineRows(invDetail, { ...ctxBase, job_id: jobId, invoice_id: stub.id })
+          : [];
+        if (lineRows.length > 0) {
           const { error: lErr } = await sb.from("acculynx_invoice_lines").upsert(lineRows);
           if (lErr) {
+            moneyComplete = false; // keep the job eligible so the lines are written on a later pass
             await recordWalkError(
               sb,
               acct.account_key,
