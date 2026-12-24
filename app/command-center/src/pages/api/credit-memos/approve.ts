@@ -63,11 +63,22 @@ export const POST: APIRoute = async ({ locals, request }) => {
   }
 
   const nowIso = new Date().toISOString();
+  // The weekly run approves drafts by itself (docs/133), so a person's un-approval is recorded on
+  // the request and the run leaves that request alone until a person approves it again.
+  const { data: current, error: currentError } = await client
+    .from("credit_memo_requests")
+    .select("packet")
+    .eq("invoice_number", invoiceNumber)
+    .eq("vendor_slug", vendorSlug)
+    .eq("request_kind", "requested")
+    .maybeSingle();
+  if (currentError) return jsonApiResponse({ error: "credit_memo_requests", error_description: currentError.message }, { status: 409 });
+  const { unapproved_by: _by, unapproved_at: _at, ...packet } = ((current as any)?.packet ?? {}) as Record<string, unknown>;
   const { data, error } = await client
     .from("credit_memo_requests")
     .update(approve
-      ? { status: "approved", approved_by: actor.displayName, approved_at: nowIso, updated_at: nowIso }
-      : { status: "draft", approved_by: null, approved_at: null, updated_at: nowIso })
+      ? { status: "approved", approved_by: actor.displayName, approved_at: nowIso, updated_at: nowIso, packet }
+      : { status: "draft", approved_by: null, approved_at: null, updated_at: nowIso, packet: { ...packet, unapproved_by: actor.displayName, unapproved_at: nowIso } })
     .eq("invoice_number", invoiceNumber)
     .eq("vendor_slug", vendorSlug)
     .eq("request_kind", "requested")
@@ -78,18 +89,20 @@ export const POST: APIRoute = async ({ locals, request }) => {
     return jsonApiResponse({ error: "not_actionable", error_description: approve ? "No draft credit memo request for this invoice." : "No approved (un-sent) credit memo request for this invoice." }, { status: 409 });
   }
 
-  await client.from("dashboard_action_log").insert({
+  const { error: logError } = await client.from("dashboard_action_log").insert({
+    work_key: `cm-approval:${vendorSlug}:${invoiceNumber}`,
     action_type: approve ? "credit_memo_approved" : "credit_memo_unapproved",
     actor_display_name: actor.displayName,
     actor_id: actor.id,
     actor_type: actor.type,
-    decision: approve ? "approve" : "return",
+    decision: approve ? "approve" : "reject",
     department: "accounting",
     payload: { invoiceNumber },
     source_pk: invoiceNumber,
     source_table: "credit_memo_requests",
     workflow: "invoice-audit-v2",
   });
+  if (logError) console.error("[credit-memos/approve] action log failed", invoiceNumber, logError.message);
 
   invalidateInvoiceAuditSummaryCache();
   return jsonApiResponse({ invoiceNumber, status: data[0].status });

@@ -1,4 +1,5 @@
 import { initThemePref } from "./theme-pref";
+import { peConfettiColors } from "../lib/pe-dom-tokens";
 // Agreement Builder — PE Office → Vendor → Vendor/Branch → Category → Item → Variation.
 // Office/Vendor/Branch skeleton renders from the overview payload (with cost roll-ups);
 // each branch's negotiable catalog loads lazily from /api/price-agreement/branch-detail on
@@ -177,7 +178,7 @@ if (root && dataEl && mount) {
       if (!cv) return;
       cv.hidden = false; cv.width = innerWidth; cv.height = innerHeight;
       const ctx = cv.getContext("2d"); if (!ctx) return;
-      const colors = ["#2563eb", "#16a34a", "#f59e0b", "#db2777", "#7c3aed"];
+      const colors = peConfettiColors();
       const N = 140, parts = Array.from({ length: N }, (_, i) => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (i / N - 0.5) * 16 + (i % 5 - 2), vy: -Math.abs((i % 9) - 4) * 2 - 6, c: colors[i % colors.length], r: 3 + (i % 4), life: 0 }));
       let frame = 0;
       const tick = () => {

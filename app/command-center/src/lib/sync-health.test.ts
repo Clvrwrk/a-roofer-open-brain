@@ -25,3 +25,11 @@ it('uses the failure occurrence, including legacy created_at fallback, instead o
   expect(event.extra.occurred_at).toBe('2026-10-23T21:00:00Z');
  }
 });
+
+it('tells a Sentry 429 apart from other failures',async()=>{
+ const {sendSyncHealthEventStatus}=await import('./sync-health');
+ expect(await sendSyncHealthEventStatus(e,vi.fn().mockResolvedValue(new Response('',{status:429})))).toBe('rate_limited');
+ expect(await sendSyncHealthEventStatus(e,vi.fn().mockResolvedValue(new Response('',{status:500})))).toBe('failed');
+ expect(await sendSyncHealthEventStatus(e,vi.fn().mockRejectedValue(new Error('network')))).toBe('failed');
+ expect(await sendSyncHealthEventStatus(e,vi.fn().mockResolvedValue(new Response('{}',{status:200})))).toBe('ok');
+});

@@ -11,8 +11,12 @@ export function relayToken(source){
 export async function relay(token,fetcher=fetch,now=Date.now()){
  if(!token)throw Error('relay_credential_missing');
  const r=await fetcher(ENDPOINT,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(60000)});
- if(!r.ok)throw Error('relay_endpoint_failed');
- const d=await r.json();const age=now-Date.parse(d.monitorAt??'');
+ // While Sentry refuses events (429: quota or rate limit) the endpoint answers 503 with
+ // rateLimited:true. Reported apart so the failure path below does not send yet
+ // another event into the same refusal.
+ const d=await r.json().catch(()=>null);
+ if(d?.rateLimited===true)throw Error('relay_sentry_rate_limited');
+ if(!r.ok||!d)throw Error('relay_endpoint_failed');const age=now-Date.parse(d.monitorAt??'');
  if(d.healthy!==true||!Array.isArray(d.health)||d.health.length===0||!Number.isFinite(age)||age>180000||age< -60000)throw Error('relay_unhealthy');
  return {status:'ok',delivered:d.delivered,pending:d.pending,components:d.health?.length};
 }
@@ -29,5 +33,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(fileIndex<0&&envIndex<0&&!process.env.SYNC_HEALTH_SERVICE_TOKEN)throw Error('relay_credential_missing');
   const token=process.env.SYNC_HEALTH_SERVICE_TOKEN||(fileIndex>=0?readFileSync(process.argv[fileIndex+1],'utf8').trim():relayToken(readFileSync(process.argv[envIndex+1],'utf8')));
   console.log(JSON.stringify(await relay(token)));
- }catch{console.error('Independent sync relay failed; see monitoring.');await reportUnavailable();process.exitCode=1;}
+ }catch(err){
+  // Only our own fixed reason codes (relay_*) reach the journal; anything else stays generic.
+  const reason=/^relay_[a-z_]+$/.test(err?.message??'')?err.message:'unexpected';
+  console.error(`Independent sync relay failed (${reason}); see monitoring.`);
+  if(err?.message!=='relay_sentry_rate_limited')await reportUnavailable();
+  process.exitCode=1;
+ }
 }

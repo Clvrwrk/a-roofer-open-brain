@@ -67,6 +67,7 @@ export interface FeedSpec {
   purpose: string;
   expectedWindowS: number; // how old the newest row may be before the light degrades
   expectsRowsDaily: boolean; // green-but-empty guard (the 9/1 ABC outage signature)
+  businessDaysOnly?: boolean; // source only produces rows Mon–Fri CT; age counts business hours
   jobKey?: string;         // the job that produces it, for the detail line
 }
 
@@ -152,7 +153,7 @@ export const INTEGRATIONS: IntegrationSpec[] = [
 ];
 
 export const FEEDS: FeedSpec[] = [
-  { key: "abc_invoices", label: "ABC invoice mirror", purpose: "abc_invoices rows from the ABC Partners API (nightly)", expectedWindowS: 2 * 86_400, expectsRowsDaily: true, jobKey: "systemd.openbrain-abc-sync" },
+  { key: "abc_invoices", label: "ABC invoice mirror", purpose: "abc_invoices rows from the ABC Partners API (nightly, business days)", expectedWindowS: 2 * 86_400, expectsRowsDaily: true, businessDaysOnly: true, jobKey: "systemd.openbrain-abc-sync" },
   { key: "mv_invoice_audit_line", label: "Invoice audit matview", purpose: "Every audit surface reads this; lagging rows = invoices the audit cannot see", expectedWindowS: 1_800, expectsRowsDaily: false, jobKey: "pgcron.refresh-office-pricing-matviews" },
   { key: "acculynx_watermark", label: "AccuLynx watermarks", purpose: "Newest successful sync across the 8 accounts", expectedWindowS: 2 * 3_600, expectsRowsDaily: false, jobKey: "pgcron.acculynx-hourly-sync" },
   { key: "vendor_invoices", label: "SRS / QXO invoice mirror", purpose: "Manual CSV / PDF ingests (weekly cadence, human-driven)", expectedWindowS: 14 * 86_400, expectsRowsDaily: false },
