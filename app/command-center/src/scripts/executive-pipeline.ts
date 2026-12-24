@@ -271,13 +271,22 @@ function formatCompactCurrency(value: number): string {
   return `${sign}$${Math.round(abs)}`;
 }
 
-// Semantic palette in fixed order (UI-SPEC.md Chart styling contract) — max 5-6 colors.
-// AR/outstanding segment reuses the app's --tertiary danger-red token (#c22326,
-// CHART_PALETTE[4] below — same hex the global stylesheet resolves --tertiary to),
-// per the checkpoint round 4 spec: "AR in Red ... the app's --error/danger token red".
-const CHART_PALETTE = ["#11133f", "#3b6b4c", "#0066cc", "#eaa221", "#c22326"];
-const COLLECTED_COLOR = CHART_PALETTE[0];
-const AR_COLOR = CHART_PALETTE[4];
+/** Read ds-v2 chart role tokens from `:root` (pe-tokens.css) — avoids hard-coded hex in TS. */
+function peChartPalette(): readonly [string, string, string, string, string] {
+  const root = document.documentElement;
+  const get = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
+  return [
+    get("--pe-chart-1"),
+    get("--pe-chart-2"),
+    get("--pe-color-viz-light-3"),
+    get("--pe-wayfinding"),
+    get("--pe-chart-highlight"),
+  ];
+}
+
+function onAccentLabelColor(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue("--pe-on-accent").trim();
+}
 
 // ---------------------------------------------------------------------------
 // Chart.js mounts (client-side only — Pitfall 6). Canvases live inside a
@@ -338,7 +347,7 @@ const stackedSegmentLabelPlugin = {
 
     ctx.save();
     ctx.font = "700 11px Inter, ui-sans-serif, system-ui, sans-serif";
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = onAccentLabelColor();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -383,10 +392,14 @@ function mountFunnelChart(stages: FunnelStageWithSplit[]) {
   const collectedData = stages.map((stage) => stage.collected);
   const arData = stages.map((stage) => stage.arOutstanding);
 
+  const [collectedColor, , , , arColor] = peChartPalette();
+
   if (funnelChart) {
     funnelChart.data.labels = labels;
     funnelChart.data.datasets[0].data = collectedData;
     funnelChart.data.datasets[1].data = arData;
+    funnelChart.data.datasets[0].backgroundColor = collectedColor;
+    funnelChart.data.datasets[1].backgroundColor = arColor;
     funnelChart.update();
     return;
   }
@@ -396,8 +409,8 @@ function mountFunnelChart(stages: FunnelStageWithSplit[]) {
     data: {
       labels,
       datasets: [
-        { label: "Collected", data: collectedData, backgroundColor: COLLECTED_COLOR, stack: "value" },
-        { label: "AR outstanding", data: arData, backgroundColor: AR_COLOR, stack: "value" },
+        { label: "Collected", data: collectedData, backgroundColor: collectedColor, stack: "value" },
+        { label: "AR outstanding", data: arData, backgroundColor: arColor, stack: "value" },
       ],
     },
     options: {
@@ -419,10 +432,14 @@ function mountLeaderboardChart(rows: LeaderboardRowWithSplit[]) {
   const collectedData = top.map((row) => row.collected);
   const arData = top.map((row) => row.arOutstanding);
 
+  const [collectedColor, , , , arColor] = peChartPalette();
+
   if (leaderboardChart) {
     leaderboardChart.data.labels = labels;
     leaderboardChart.data.datasets[0].data = collectedData;
     leaderboardChart.data.datasets[1].data = arData;
+    leaderboardChart.data.datasets[0].backgroundColor = collectedColor;
+    leaderboardChart.data.datasets[1].backgroundColor = arColor;
     leaderboardChart.update();
     return;
   }
@@ -432,8 +449,8 @@ function mountLeaderboardChart(rows: LeaderboardRowWithSplit[]) {
     data: {
       labels,
       datasets: [
-        { label: "Collected", data: collectedData, backgroundColor: COLLECTED_COLOR, stack: "value" },
-        { label: "AR outstanding", data: arData, backgroundColor: AR_COLOR, stack: "value" },
+        { label: "Collected", data: collectedData, backgroundColor: collectedColor, stack: "value" },
+        { label: "AR outstanding", data: arData, backgroundColor: arColor, stack: "value" },
       ],
     },
     options: {
