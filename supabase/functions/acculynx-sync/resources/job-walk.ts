@@ -530,7 +530,9 @@ export async function syncJobWalk(
         const { error: wsError } = wsRows.length
           ? await sb.from("acculynx_job_worksheet_items").upsert(wsRows, { onConflict: "job_id,section_id,item_key" })
           : { error: null };
-        if (wsStatus !== 200 || wsError) {
+        // 204 = the financials has no worksheet (517 jobs answer it every walk; docs/132). Not an error: the rows
+        // already stored are kept, exactly as before, but no walk error is logged.
+        if ((wsStatus !== 200 && wsStatus !== 204) || wsError) {
           await recordWalkError(
             sb, acct.account_key, jobId, "job_worksheet", syncBatchId,
             wsError ? wsError.message : `Worksheet request returned HTTP ${wsStatus}; existing worksheet preserved`, wsStatus,
