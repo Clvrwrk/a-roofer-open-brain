@@ -1,4 +1,4 @@
--- 350 — AccuLynx invoice lines: one-time replay of archived invoice details
+-- 359 — AccuLynx invoice lines: one-time replay of archived invoice details
 --
 -- Additive and idempotent: INSERT ... ON CONFLICT (id) DO NOTHING. Nothing is updated or
 -- deleted, and a second run inserts nothing.
@@ -49,7 +49,7 @@
 --                     and r.http_status = 200 and r.api_endpoint = '/invoices/' || inv.id);
 --   -- expect 0 rows
 -- Rollback (lines only exist because of this file and the sync fix):
---   update acculynx_invoice_lines set archived_at = now(), archive_reason = 'mig 350 rollback'
+--   update acculynx_invoice_lines set archived_at = now(), archive_reason = 'mig 359 rollback'
 --   where archive_reason is null;   -- archive, never delete (hard rule 1)
 
 WITH latest AS (

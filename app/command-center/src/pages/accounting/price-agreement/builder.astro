@@ -88,9 +88,9 @@ const payload = JSON.stringify({ offices: data.offices, recipient: data.recipien
       <span class="runtime-pill" data-tone={runtimeTone}><span class="signal-dot" aria-hidden="true"></span>{runtimeLabel}</span>
       <span class="iv-count">{generatedAt}</span>
       <div class="iv-theme" role="group" aria-label="Theme">
-        <button type="button" data-set-theme="system" class="is-active">System</button>
-        <button type="button" data-set-theme="light">Light</button>
-        <button type="button" data-set-theme="dark">Dark</button>
+        <button type="button" class="cc-theme-btn is-active" data-set-theme="system">System</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="light">Light</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="dark">Dark</button>
       </div>
     </div>
 
@@ -312,25 +312,17 @@ const payload = JSON.stringify({ offices: data.offices, recipient: data.recipien
   /* Vendor strip (PEC-196) — greyed buttons keep pointer events so tooltips work. */
   .iv .iv-vendor-strip{display:inline-flex;gap:6px;align-items:center}
   .iv .iv-vbtn{display:inline-block;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:12px;font-weight:700;text-decoration:none}
-  .iv .iv-vbtn.is-active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .iv .iv-vbtn.is-active{background:var(--brand);border-color:var(--brand);color: var(--on-panel)}
   .iv .iv-vbtn-ro{color:var(--brand)}
   .iv .iv-vbtn.iv-vendor-off{opacity:.45;filter:grayscale(.35);cursor:not-allowed}
   .iv .iv-load-warning{margin:0 0 12px;padding:10px 13px;border-radius:8px;background:var(--yellow-bg);border:1px solid var(--yellow);color:var(--yellow);font-size:13px}
   .iv .iv-load-warning strong{color:var(--ink)}
   .iv{
-    --bg:#f4f6f9; --panel:#ffffff; --panel2:#f7f8fb; --ink:#1c2733; --muted:#6b7886; --line:#e3e8ef;
-    --brand:#5b46d8; --brand-bg:#efecfd; --green:#137a4d; --green-bg:#e3f5ec; --yellow:#946400; --yellow-bg:#fbf0d4;
-    --orange:#a4480d; --orange-bg:#fbe7d6; --red:#a51f1f; --red-bg:#fbe2e2; --grey:#5a6573; --grey-bg:#eceff4; --shadow:0 6px 18px rgba(20,28,40,.08);
     background:var(--bg); color:var(--ink);
     margin:calc(-1 * var(--space-4, 16px)) calc(-1 * var(--gutter, 24px)) calc(-1 * var(--space-6, 24px));
     padding:18px var(--gutter, 24px) 30px; min-height:70vh; font-family:var(--font-sans, Inter, system-ui, sans-serif);
   }
-  .iv[data-theme="dark"]{
-    --bg:#0f141b; --panel:#161d27; --panel2:#1c2530; --ink:#e6edf5; --muted:#8b98a8; --line:#27313e;
-    --brand:#8a7bff; --brand-bg:#21243f; --green:#7ee2ad; --green-bg:#123626; --yellow:#f2cf6b; --yellow-bg:#3a3115;
-    --orange:#f3a766; --orange-bg:#3d2913; --red:#ff8585; --red-bg:#3d1a1a; --grey:#9aa6b4; --grey-bg:#222c38; --shadow:0 6px 18px rgba(0,0,0,.4);
-  }
-  .iv .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.5}
+.iv .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.5}
   .iv .pill-green{background:var(--green-bg);color:var(--green)}
   .iv .pill-yellow{background:var(--yellow-bg);color:var(--yellow)}
   .iv .pill-red{background:var(--red-bg);color:var(--red)}
@@ -347,10 +339,10 @@ const payload = JSON.stringify({ offices: data.offices, recipient: data.recipien
   .iv-note b{color:var(--ink)}
   .iv-theme{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
   .iv-theme button{appearance:none;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:7px 12px;cursor:pointer;font-family:inherit}
-  .iv-theme button.is-active{background:var(--brand);color:#fff}
+  .iv-theme button.is-active{background:var(--brand);color: var(--on-panel)}
   .iv-export{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:650;color:var(--brand);text-decoration:none;background:var(--panel);white-space:nowrap;cursor:pointer;font-family:inherit}
   .iv-export:hover{border-color:var(--brand);background:var(--brand-bg)}
-  .iv-export.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .iv-export.primary{background:var(--brand);color: var(--on-panel);border-color:var(--brand)}
   .iv-export.primary:hover{filter:brightness(.95);background:var(--brand)}
   .iv-export:disabled{opacity:.5;cursor:default}
 
@@ -422,17 +414,17 @@ const payload = JSON.stringify({ offices: data.offices, recipient: data.recipien
   .iv-cost-pos{color:var(--green);font-weight:650}
   .iv-cost-neg{color:var(--red);font-weight:650}
 
-  .ia-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1c2733;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .ia-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--pe-role-light-text);color: var(--on-panel);padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   .ia-toast.show{opacity:1}
   #iv-confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
   /* Phase B: review checkbox + per-branch progress bar */
   .iv-fam-review{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
-  .iv-fam-review input{accent-color:var(--brand,#2563eb);width:14px;height:14px;cursor:pointer}
+  .iv-fam-review input{accent-color:var(--brand,var(--pe-color-viz-light-3));width:14px;height:14px;cursor:pointer}
   .iv-progress{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0 14px}
   .iv-progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:7px}
   .iv-progress-head b{color:var(--ink);font-size:12.5px}
   .iv-progress-track{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
-  .iv-progress-fill{height:100%;background:linear-gradient(90deg,#2563eb,#16a34a);border-radius:99px;transition:width .35s ease}
+  .iv-progress-fill{height:100%;background:linear-gradient(90deg,var(--pe-color-viz-light-3),var(--pe-color-status-light-good));border-radius:99px;transition:width .35s ease}
   /* Territory coverage — who inherits which price list */
   .iv .tc-head{font-size:16px;font-weight:750;margin:26px 0 8px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink)}
   .iv .tc-holder td{background:var(--panel2)}

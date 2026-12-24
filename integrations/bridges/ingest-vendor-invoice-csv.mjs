@@ -73,7 +73,8 @@ function parseCsv(text) {
   return rows;
 }
 
-const num = (s) => { const v = String(s ?? "").replace(/[",$\s]/g, "").replace(/(\d)-$/, "-$1"); return v === "" ? null : Number(v); };
+// Portals print credits with a trailing minus ("402.13-"); the whole number moves behind the sign.
+const num = (s) => { const v = String(s ?? "").replace(/[",$\s]/g, "").replace(/^([\d.]*\d)-$/, "-$1"); return v === "" ? null : Number(v); };
 const usDate = (s) => { const m = String(s ?? "").match(/(\d\d)\/(\d\d)\/(\d\d)(\d\d)?/); if (!m) return null; const yy = m[4] ? `${m[3]}${m[4]}` : `20${m[3]}`; return `${yy}-${m[1]}-${m[2]}`; };
 // "42.00 /SQ" -> {qty:42, uom:"SQ"}
 const qtyUom = (s) => { const m = String(s ?? "").match(/([\d,.]+)\s*\/\s*([A-Z]+)/i); return m ? { qty: num(m[1]), uom: m[2].toUpperCase() } : null; };
@@ -139,7 +140,10 @@ async function replaceLines(invoiceId, lines) {
   if (lines.length) await rest("vendor_invoice_lines", { method: "POST", body: JSON.stringify(lines), headers: { Prefer: "return=minimal" } });
 }
 
-async function upsertUomEvidence(vendorId, item, shipUom, priceUom, factor) {
+async function upsertUomEvidence(vendorId, item, shipUom, priceUom, signedFactor) {
+  // Units per pricing unit is a property of the item. A return line carries a negative
+  // ship quantity, which must not flip the learned conversion.
+  const factor = Math.abs(signedFactor);
   if (!item || !shipUom || !priceUom || shipUom === priceUom || !factor || !isFinite(factor)) return;
   await rest(`vendor_item_uom_map?on_conflict=vendor_id,item_number,ship_uom,price_uom`, {
     method: "POST",
@@ -434,7 +438,21 @@ async function ingestSrsPdfInvoice(vendorId, file) {
   return { invoices: 1, lines: lines.length, invoice_number: p.invoiceNumber, doc_type: p.docType, balance: p.balance };
 }
 
+// QXO detail carries no branch number: resolve on the warehouse phone (docs/80 section 4).
+// An unknown phone stays null rather than guessing a branch.
+async function qxoBranchesByPhone(vendorId) {
+  const rows = await rest(`vendor_branches?select=id,phone&vendor_id=eq.${vendorId}&is_active=eq.true&phone=not.is.null`);
+  const byPhone = new Map();
+  for (const b of rows) {
+    const key = String(b.phone).replace(/\D/g, "").slice(-10);
+    // Two branches on one phone cannot be told apart, so neither is used.
+    byPhone.set(key, byPhone.has(key) ? null : b.id);
+  }
+  return byPhone;
+}
+
 async function ingestQxoDetail(vendorId, file) {
+  const branches = await qxoBranchesByPhone(vendorId);
   const rows = parseCsv(readFileSync(file, "utf8"));
   const header = rows.shift();
   const { invoices, col } = groupDetail(rows, header, {
@@ -449,10 +467,14 @@ async function ingestQxoDetail(vendorId, file) {
     const [vendorJob, jobName] = jobInfo.includes("|") ? jobInfo.split("|").map((s) => s.trim()) : [null, jobInfo || null];
     const warehouse = c("WAREHOUSE_ADDRESS");
     const phone = (warehouse.match(/(\d{3})[-. ](\d{3})[-. ](\d{4})/) || []).slice(1).join("") || null;
+    const originals = inv.notes.map((t) => (t.match(/Reference Invoice No\.?\s*([A-Z0-9]+)/i) || [])[1]).filter(Boolean);
+    const branchId = (phone && branches.get(phone)) || null;
     const invoice = await upsertInvoice({
       vendor_id: vendorId,
       account_number: c("ACCOUNT_NUMBER"),
       invoice_number: invNum,
+      // Only sent when resolved, so a re-parse never blanks a branch set by a person.
+      ...(branchId ? { vendor_branch_id: branchId } : {}),
       doc_type: /credit/i.test(c("DOC_TYPE")) ? "credit" : "invoice",
       invoice_date: usDate(c("DISPLAY_INVOICE_DATE")),
       due_date: usDate(c("DISPLAY_DUE_DATE")),
@@ -468,7 +490,7 @@ async function ingestQxoDetail(vendorId, file) {
       restock_fee: num(c("DISPLAY_RESTOCK_FEE")),
       ship_cost: num(c("DISPLAY_SHIP_COST")),
       total_due: num(c("DISPLAY_TOTAL_DUE")),
-      raw: { warehouse_address: warehouse, warehouse_phone: phone, ordered_by: c("ORDERED_BY"), tax_rate: c("TAX_RATE"), notes: inv.notes, source_file: basename(file) },
+      raw: { warehouse_address: warehouse, warehouse_phone: phone, ordered_by: c("ORDERED_BY"), tax_rate: c("TAX_RATE"), notes: inv.notes, original_invoice_number: originals[0] ?? null, original_invoice_numbers: originals, source_file: basename(file) },
       updated_at: new Date().toISOString(),
     });
     const lines = inv.lines.map((ln, i) => {

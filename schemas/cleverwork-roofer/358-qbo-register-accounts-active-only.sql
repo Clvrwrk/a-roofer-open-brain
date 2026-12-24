@@ -1,4 +1,4 @@
--- 349 — QuickBooks register catalog: active accounts only
+-- 358 — QuickBooks register catalog: active accounts only
 --
 -- Additive and idempotent (CREATE OR REPLACE VIEW, same columns, one added filter).
 --
@@ -63,4 +63,4 @@ WHERE a.active IS NOT FALSE
   );
 
 COMMENT ON VIEW public.v_qbo_register_accounts IS
-  'Register-eligible ACTIVE QBO GL accounts (inactive history stays in qbo_accounts, mig 349). account_name matches QBO register name 1:1. PEC-109.';
+  'Register-eligible ACTIVE QBO GL accounts (inactive history stays in qbo_accounts, mig 358). account_name matches QBO register name 1:1. PEC-109.';

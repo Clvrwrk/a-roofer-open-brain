@@ -1,5 +1,6 @@
 import {completeStoredWebhook,reportIhmOutcome} from "./observability.ts";
 import {verifySignature} from "./security.ts";
+import {writeImpactReport} from "./impact.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
@@ -84,7 +85,7 @@ async function insertReconPic(sb: SupabaseClient, rawId: number, p: Record<strin
 
 async function insertImpactReport(sb: SupabaseClient, rawId: number, p: Record<string, unknown>) {
   const [lean, pdfLen] = stripReportPdf(p);
-  await sb.from("ihm_impact_reports").upsert({
+  await writeImpactReport(sb, {
     raw_id: rawId,
     recon_marker_id: p.reconMarker_id,
     recon_marker_report_id: p.reconMarkerReport_id,
@@ -95,7 +96,7 @@ async function insertImpactReport(sb: SupabaseClient, rawId: number, p: Record<s
     marker_status: p.markerStatus, locked: p.locked,
     report_pdf_len: pdfLen, has_pdf: pdfLen > 0,
     external_key: p.externalKey, payload: lean,
-  }, { onConflict: "recon_marker_report_id", ignoreDuplicates: true }).throwOnError();
+  });
 }
 
 Deno.serve(async (req: Request) => {
