@@ -2,7 +2,7 @@
  *
  * Design source of truth: the Friday WIP/AR board (`.fw`, PEC-234). This file
  * mirrors that vocabulary under `.cfx` so the cash surfaces read as the same
- * app: same brand tokens (navy #11133f · gold #eaa221 via global.css roles),
+ * app: same brand tokens (--pe-band navy · --pe-wayfinding gold via pe-tokens),
  * same full-bleed grid, toolbar, KPI pills, cash-map week cells, group panels,
  * zebra tables, and the shared light/dark mechanism (scripts/theme-pref.ts,
  * one `cc.theme` preference across every audit surface).
@@ -12,12 +12,6 @@
  */
 
 .cfx {
-  --bg: #f4f6f9; --panel: #ffffff; --ink: #1c2733; --muted: #6b7886; --line: #e3e8ef;
-  --zebra: #f0f1f8; --navy: #11133f; --gold: #eaa221;
-  --fill-bg: #fbedd2; --fill-cell: #fffbeb; --warn-bg: #fbedd2;
-  --green: #137a4d; --green-bg: #e3f5ec; --red: #a51f1f; --orange: #a4480d;
-  --teal: #0f766e; --teal-dark: #115e59;
-  --chart-line: #11133f;
   display: grid; gap: 14px;
   background: var(--bg); color: var(--ink);
   margin: calc(-1 * var(--space-4, 16px)) -28px calc(-1 * var(--space-6, 24px));
@@ -25,14 +19,6 @@
   font-family: var(--font-sans, Inter, system-ui, sans-serif);
   overflow-x: clip;
 }
-.cfx[data-theme="dark"] {
-  --bg: #0f141b; --panel: #161d27; --ink: #e6edf5; --muted: #8b98a8; --line: #27313e;
-  --zebra: #1a2230; --gold: #f2cf6b;
-  --fill-bg: #3a3115; --fill-cell: #2a2410; --warn-bg: #4d3800;
-  --green: #7ee2ad; --green-bg: #123626; --red: #ff8585; --orange: #f3a766;
-  --chart-line: #e6edf5;
-}
-
 /* ── Toolbar ── */
 .cfx .cfx-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .cfx .cfx-title { margin: 0; font-size: 18px; color: var(--ink); }
@@ -41,11 +27,11 @@
 .cfx .cfx-count { color: var(--muted); font-size: 12px; }
 .cfx .cfx-theme { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--panel); }
 .cfx .cfx-theme button { appearance: none; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; padding: 7px 12px; cursor: pointer; font-family: inherit; }
-.cfx .cfx-theme button.is-active { background: var(--navy); color: #fff; }
+.cfx .cfx-theme button.is-active { background: var(--navy); color: var(--on-panel); }
 .cfx .cfx-btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; text-decoration: none; font-family: inherit; }
 .cfx .cfx-btn:hover { border-color: var(--muted); }
-.cfx .cfx-btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
-.cfx .cfx-btn-primary:hover { background: var(--teal-dark); color: #fff; }
+.cfx .cfx-btn-primary { background: var(--teal); border-color: var(--teal); color: var(--on-panel); }
+.cfx .cfx-btn-primary:hover { background: var(--teal-dark); color: var(--on-panel); }
 .cfx .cfx-error { color: var(--red); font-size: 13px; }
 .cfx .cfx-note { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 0; max-width: 110ch; }
 .cfx .cfx-note a, .cfx .cfx-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--gold); }
@@ -97,7 +83,7 @@
 .cfx .cfx-table tr.cfx-bold td { font-weight: 700; }
 .cfx .cfx-table tr.cfx-endrow td { border-top: 2px solid var(--navy); font-weight: 700; }
 .cfx[data-theme="dark"] .cfx-table tr.cfx-endrow td { border-top-color: var(--gold); }
-.cfx .cfx-table td.cfx-breach { color: #fff; background: var(--red); font-weight: 700; }
+.cfx .cfx-table td.cfx-breach { color: var(--on-panel); background: var(--red); font-weight: 700; }
 .cfx .cfx-table td.ind { padding-left: 20px; }
 /* Frozen first column for the wide forecast sheet (fw frozen-column pattern:
    sticky needs border-collapse separate + its own opaque background). */
