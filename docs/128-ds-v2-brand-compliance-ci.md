@@ -1,6 +1,6 @@
 # 128 — ds-v2 brand compliance CI (Command Center)
 
-Linear: **PEC-1111** (UI/UX refresh M1.2). Documentation task **t696u**.
+Linear: **PEC-1111** (UI/UX refresh M1.2), **PEC-1120** (M5.3 doc authority gate). Documentation task **t696u**.
 
 ## Purpose
 
@@ -10,7 +10,8 @@ Fail closed on brand regressions. Official ds-v2 favicons and logos are required
 
 - Script: `app/command-center/scripts/verify-brand-compliance.mjs` (zero npm dependencies)
 - Baseline: `app/command-center/scripts/brand-compliance-baseline.json`
-- Workflow: `.github/workflows/brand-compliance.yml` on PRs that touch `app/command-center/**`
+- Workflow: `.github/workflows/brand-compliance.yml` on every pull request
+- Doc authority script: `scripts/verify-ds-v2-doc-authority.mjs` (blocks v1 `ds.proexteriorsus.net` / `@proexteriors/design-system` in root harness files and `.cursor/rules`; requires superseded banner on legacy pointer docs)
 
 ## Authority (ds-v2 only)
 

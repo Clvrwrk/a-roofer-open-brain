@@ -119,10 +119,10 @@ if is_set "${DASHBOARD_ORIGIN:-}" && command -v curl >/dev/null; then
   rm -f "$queue_file"
 else warn "DASHBOARD_URL/COMMAND_CENTER_PUBLIC_URL unset — skipping command-center ping"; fi
 
-# 7. Design system: governed by ds (https://ds.proexteriorsus.net, @proexteriors/ds in
+# 7. Design system: governed by ds-v2 (https://ds-v2.proexteriorsus.net, agent-rules.md in
 #    Clvrwrk/CRM_PWA), which builds and lints its own tokens. The old DESIGN.md lint and
 #    Tailwind-theme drift check were removed on 2026-11-04 with the files they checked.
-ok "design system: ds.proexteriorsus.net (no brain-local token files to verify)"
+ok "design system: ds-v2.proexteriorsus.net (no brain-local token files to verify)"
 
 echo ""
 echo "== summary: $PASS passed, $WARN warnings, $FAIL failed =="
