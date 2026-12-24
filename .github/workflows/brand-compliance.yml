@@ -2,15 +2,25 @@ name: Brand compliance (Command Center)
 
 on:
   pull_request:
-    paths:
-      - "app/command-center/**"
-      - ".github/workflows/brand-compliance.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  ds-v2-doc-authority:
+    name: ds-v2 doc authority (PEC-1120)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify agent docs cite ds-v2 only
+        run: node scripts/verify-ds-v2-doc-authority.mjs
+
   brand-compliance:
     name: ds-v2 brand ratchet
     runs-on: ubuntu-latest

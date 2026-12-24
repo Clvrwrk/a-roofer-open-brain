@@ -55,7 +55,7 @@ When multiple AI agents work on this repo, do not share a checkout. **Stay align
 
 ## Long-list disclosure (app-wide UI rule)
 
-Follow ds rules **T-01 to T-05** and **F-06** at **https://ds.proexteriorsus.net** (`@proexteriors/ds`, rules in Clvrwrk/CRM_PWA `packages/ds/RULES.md`): an unbounded list opens at 10 rows behind "Show all N", in a pane that stays the same measured height collapsed and expanded, filtered before paging. Pointer: [`CONVENTIONS.md`](CONVENTIONS.md) §11a.
+Follow ds-v2 rules **T-01 to T-05** and **F-06** at **https://ds-v2.proexteriorsus.net/** ([`agent-rules.md`](https://ds-v2.proexteriorsus.net/agent-rules.md), [`agents/components.json`](https://ds-v2.proexteriorsus.net/agents/components.json), [`agents/assets.json`](https://ds-v2.proexteriorsus.net/agents/assets.json), shared verifier [Clvrwrk/brand-compliance-kit](https://github.com/Clvrwrk/brand-compliance-kit)): an unbounded list opens at 10 rows behind "Show all N", in a pane that stays the same measured height collapsed and expanded, filtered before paging. Pointer: [`CONVENTIONS.md`](CONVENTIONS.md) §11a.
 
 ## Attachment intake (app-wide UI rule, UX-11)
 
@@ -63,7 +63,7 @@ Follow ds rule **E-04** [UX-11]: a placeholder when empty, drag and drop, the de
 
 ## Mockup first, never a written spec (app-wide UI rule)
 
-No screen is ever built from a written tech spec (Chris, 2026-11-04). Before any UI code, every screen in the flow has (a) a full mockup, (b) a full brand-alignment audit against ds.proexteriorsus.net, and (c) a full gap analysis between the mockup and what the current data can supply. Chris signs off, then the build starts; the UI PR links all three. Pointer: [`CONVENTIONS.md`](CONVENTIONS.md) §11c.
+No screen is ever built from a written tech spec (Chris, 2026-11-04). Before any UI code, every screen in the flow has (a) a full mockup, (b) a full brand-alignment audit against https://ds-v2.proexteriorsus.net/ ([`agent-rules.md`](https://ds-v2.proexteriorsus.net/agent-rules.md)), and (c) a full gap analysis between the mockup and what the current data can supply. Chris signs off, then the build starts; the UI PR links all three. Pointer: [`CONVENTIONS.md`](CONVENTIONS.md) §11c.
 
 ## Incident loop (every surface, by default)
 

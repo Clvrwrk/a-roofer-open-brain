@@ -115,7 +115,7 @@ for (const [l, srcs] of links) {
 const moneyRx = />\s*\$[0-9][0-9,.]*/;
 const pctRx = />[0-9]+(\.[0-9]+)?%</;
 // (The design-system specimen exemption was removed on 2026-11-04: the CC /design-system
-// site is retired and redirects to https://ds.proexteriorsus.net, so no page renders specimens.)
+// site is retired and redirects to https://ds-v2.proexteriorsus.net, so no page renders specimens.)
 for (const d of [join(SRC, "pages"), join(SRC, "components")].filter(existsSync))
   for (const f of walk(d).filter(isCode)) {
     const txt = readFileSync(f, "utf8");

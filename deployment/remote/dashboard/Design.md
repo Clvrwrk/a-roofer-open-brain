@@ -1,9 +1,11 @@
 # Pro Exteriors Open Brain admin design system: superseded
 
-**Superseded on 2026-11-04** by the Pro Exteriors design system (`@proexteriors/ds`). This file (v1.0, the written spec: principles, five-colour role discipline, Contrast-Layer depth, tokens and components) is no longer a design authority.
+> Superseded by https://ds-v2.proexteriorsus.net/
 
-- **Live reference:** https://ds.proexteriorsus.net
-- **Rules:** `packages/ds/RULES.md` in [Clvrwrk/CRM_PWA](https://github.com/Clvrwrk/CRM_PWA) (package `@proexteriors/ds` 1.0.0; on branch `claude/pe-design-system-v1`, CRM_PWA PR #268, until it merges)
+**Superseded on 2026-11-04** (v1.0 written spec: principles, five-colour role discipline, Contrast-Layer depth, tokens and components) — no longer a design authority.
+
+- **Live reference:** https://ds-v2.proexteriorsus.net/
+- **Agent rules:** https://ds-v2.proexteriorsus.net/agent-rules.md
 - **Check:** `node packages/ds/scripts/lint.mjs <app dir>` (in CRM_PWA)
 
 Where this spec's rules went: five colour roles (DSN-011) → ds C-01 to C-06; tokens only, no one-off values (DSN-010, DSN-014) → K-01 to K-03; one primary action (DSN-012) → B-01; monospace only for copied codes (DSN-013) → Y-04; borders, not shadows (CMP-12) → L-02.
