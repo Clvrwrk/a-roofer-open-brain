@@ -43,7 +43,7 @@ export interface BranchPriceList {
 const num = (v: unknown) => (v == null ? 0 : Number(v) || 0);
 const d10 = (v: unknown) => (v ? String(v).slice(0, 10) : "");
 
-// Resolve "Branch #1272 — ABC Supply 1272, 1425 Vernon St, Kansas City, MO 64116".
+// Resolve "Branch 1272 — ABC Supply 1272, 1425 Vernon St, Kansas City, MO 64116".
 function formatBranchAddress(br: any): string {
   if (!br) return "";
   const addr = br.address_json ?? {};

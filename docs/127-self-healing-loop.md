@@ -1,9 +1,44 @@
 # Self-Healing Loop (every surface, every repo)
 
-Status: active standard (stages ship disabled until enabled per surface)
+Status: **amended 2026-12-21 by the lean incident loop below**; the autofix stages (3-4) are retired
 Owner: Chris (CTO) for enablement; Quality Control for changes to this standard
 Decision date: 2026-10-21
 Related: [CRM A3](https://github.com/Clvrwrk/CRM_PWA/blob/main/docs/proposals/A3-error-autofix-pipeline.md), [A3 for all surfaces](../proposals/a3-self-healing-loop-all-surfaces.md), [20-observability-and-incident-response.md](20-observability-and-incident-response.md), [54-third-party-agent-tool-gate](54-third-party-agent-tool-gate-2026-06-25.md)
+
+## Lean incident loop (Chris, 2026-12-21) — this section wins over the rest of the doc
+
+**Why.** The 2026-12-21 evaluation ([Claude Doc](https://claude.ai/artifact/PiWQTxXXTuyg1dpNJ3PyXZ)) found the loop had negative return: 157 Sentry tickets in two months, none worked after Nov 29, about 49 of them 4xx noise and about 55 sync-health duplicates of 8 root causes, and the autofix agent produced zero real fixes. Chris approved a lean loop aimed at two goals only, with no monitoring or tickets for their own sake.
+
+**Goals.** 99% uptime on every PE front end. Every data feed current by 6 AM CT.
+
+```
+Better Stack (the only pager)
+  uptime monitor per front end (crm, cc, hr, app2, pm, ds)
+  heartbeat per scheduled job (runtime_heartbeats + runtime_heartbeat_pump)
+  6 AM data-freshness gate: public.data_freshness_gate() at 12:00 UTC (mig 350, heartbeat 576418)
+        │ incident → on-call (email/push) and Slack #pe-cc-dev-team
+Sentry (application errors only)
+        │ triage gate: user-facing 5xx/unhandled only → Linear ticket with due date
+        ▼
+Linear ticket  S1/S2 due in 24 h · S3/S4 due in 48 h · older than 48 h = breach
+        │ fixed by a human or an on-demand Claude thread: failing test → draft PR → human merge
+        ▼
+deploy within 24 h of merge (SR-28 checks) → verify-and-close (kept) → Done `verified` or reopened
+```
+
+**What changed.**
+
+| Before | Now |
+|---|---|
+| Every Sentry issue at or above S3 opened a ticket, including 4xx, warnings and provider outages | Triage opens a ticket only for user-facing errors (`ticketGate` in `sentry-to-linear.mjs`); the rest stay in Sentry |
+| Sync-health relay sent every incident to Sentry (exhausted the org quota from Dec 6) | Sync health is paged by Better Stack only; the CC relay acknowledges the outbox without a Sentry send |
+| Fixable tickets were queued for a scheduled autofix agent | Autofix is retired (`AUTOFIX_RETIRED`); `autofix.yml` and `sync-health.yml` workflows removed |
+| No due dates | Due date written on create: 24 h for S1/S2, 48 h for S3/S4 |
+| No check on data freshness by a deadline | The 6 AM gate reports stale feeds to Better Stack by name |
+
+**Kept.** Sentry projects and `/healthz` `buildCommit` on every surface, PII scrubbing, dedupe by Sentry id and signature, verify-and-close.
+
+**Runners.** GitHub Actions is off for the account (2026-11-23). Triage and verify-and-close run from Woodpecker only when the repo has the crons `self-heal-triage` and `self-heal-verify` (CRM_PWA, pm, Executive, Courses, mcp); adding the cron is the on switch.
 
 ## The loop
 
