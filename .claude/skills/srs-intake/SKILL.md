@@ -94,7 +94,8 @@ folders to the main checkout's `exports/`.
 
 ## After the script: the review
 
-The script finds candidates. It records no decision. Read `REVIEW.md`, then check these
+The script records no decision. Over-agreement lines are claimed by the Tuesday weekly run
+(docs/133), so do not ask about them one by one. Read `REVIEW.md`, then check these
 before reporting.
 
 **Credit memo candidates**
@@ -110,10 +111,9 @@ before reporting.
   rules hold: vendor, office, time, unit. See `docs/105` and `docs/46`.
 
 **Credits received**
-- A credit whose pre-tax amount equals the request's expected credit satisfies it. The
-  reconcile compares tax-inclusive to pre-tax, so it holds these for review.
-- A credit that names no invoice is parked on the nearest open request. Say it does not
-  belong there.
+- The reconcile matches pre-tax and exactly, and settles the request itself (docs/133).
+  Report only the credits it left pending: each touches a claimed line for a different
+  amount.
 
 **QuickBooks draft**
 - Never pass `--stamp`. Stamping happens only after accounting confirms the load.
@@ -136,7 +136,8 @@ before reporting.
 
 Lead with what is done and what is not. Then, in this order: counts and totals;
 anything the preflight warned about (unknown branch, a PO that is not a job number,
-a missing PDF); the audit counts; each candidate as a yes or no question with its
-amount; each received credit with a suggested disposition; the QuickBooks draft with
+a missing PDF); the audit counts; the total the weekly run will claim;
+each no-agreement or unit candidate as a yes or no question with its amount; each
+pending credit with a suggested disposition; the QuickBooks draft with
 new and carried-over rows. Link the files. Finish by updating `docs/89` if SRS state
 changed, and log the batch in today's `context/memory/` file.

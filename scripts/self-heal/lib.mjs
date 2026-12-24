@@ -226,8 +226,9 @@ export function linearClient(cfg, http) {
       const data = await gql(`query($id: String!) { issue(id: $id) { ${ISSUE_FIELDS} } }`, { id });
       return data.issue ?? null;
     },
-    async createIssue({ title, description, priority, labelIds, assigneeId }) {
+    async createIssue({ title, description, priority, labelIds, assigneeId, dueDate }) {
       const input = { teamId, title, description, priority, labelIds };
+      if (dueDate) input.dueDate = dueDate;
       if (assigneeId) input.assigneeId = assigneeId;
       if (cfg.linear.triageStateId) input.stateId = cfg.linear.triageStateId;
       const data = await gql(`mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier url } } }`, { input }, { mutation: true });

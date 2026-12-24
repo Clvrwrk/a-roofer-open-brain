@@ -45,7 +45,7 @@ const title = state === "valid" ? "Confirm Negotiated Pricing" : "Price Agreemen
   <meta name="robots" content="noindex, nofollow" />
   <title>{title} · ProExteriors</title>
   <style>
-    :root{--bg:#f4f6f9;--panel:#fff;--panel2:#f7f8fb;--ink:#1c2733;--muted:#6b7886;--line:#e3e8ef;--brand:#5b46d8;--brand-bg:#efecfd;--green:#137a4d;--green-bg:#e3f5ec;--red:#a51f1f}
+    :root{--bg:var(--pe-role-light-surface);--panel:var(--pe-on-accent);--panel2:var(--pe-role-light-surface-raised);--ink:var(--pe-role-light-text);--muted:var(--pe-role-light-text-tertiary);--line:var(--pe-role-light-hair-strong);--brand:var(--pe-color-viz-light-3);--brand-bg:var(--pe-color-navy-50);--green:var(--pe-color-status-light-good);--green-bg:var(--pe-status-good-bg);--red:var(--pe-color-status-light-critical)}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5}
     .wrap{max-width:920px;margin:0 auto;padding:28px 20px 80px}
@@ -67,7 +67,7 @@ const title = state === "valid" ? "Confirm Negotiated Pricing" : "Price Agreemen
     .who{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
     .who input{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;flex:1;min-width:200px}
     label.opt{display:inline-flex;align-items:center;gap:6px;font-size:13px}
-    .submit{appearance:none;border:none;background:var(--brand);color:#fff;border-radius:9px;padding:11px 22px;font-size:14px;font-weight:650;cursor:pointer;font-family:inherit}
+    .submit{appearance:none;border:none;background:var(--brand);color: var(--on-panel);border-radius:9px;padding:11px 22px;font-size:14px;font-weight:650;cursor:pointer;font-family:inherit}
     .submit:disabled{opacity:.5;cursor:default}
     .note{color:var(--muted);font-size:12px;margin-top:10px}
     .ok{display:none;text-align:center;padding:40px 20px}
