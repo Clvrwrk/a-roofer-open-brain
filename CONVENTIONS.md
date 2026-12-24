@@ -184,7 +184,8 @@ Migrations **119–122** (2026-06-19). Full contract: [`docs/46-uom-pricing-norm
 
 ## 11. Design system (one source of truth for every visual asset)
 
-- **The design system is https://ds.proexteriorsus.net** (Chris, 2026-11-04). Source: `packages/ds` (`@proexteriors/ds` 1.0.0) in Clvrwrk/CRM_PWA; rules: `packages/ds/RULES.md` (CRM_PWA PR #268 until it merges). It supersedes `config/brand/DESIGN.md`, `deployment/remote/dashboard/Design.md`, `standards/design/v1.md`, `docs/40`, `docs/112` and the CC `/design-system` site, which are now pointers. Where old designs disagree, CC/CRM win.
+- **Command Center / UI refresh:** https://ds-v2.proexteriorsus.net (`agent-rules.md`, `agents/components.json`, Figma V5 `FhiB8jRcYZc5FhY4aCujV1`). Anti-rollback CI: [`docs/128-ds-v2-brand-compliance-ci.md`](docs/128-ds-v2-brand-compliance-ci.md), [`app/command-center/DESIGN.md`](app/command-center/DESIGN.md).
+- **The fleet design system is https://ds.proexteriorsus.net** (Chris, 2026-11-04). Source: `packages/ds` (`@proexteriors/ds` 1.0.0) in Clvrwrk/CRM_PWA; rules: `packages/ds/RULES.md` (CRM_PWA PR #268 until it merges). It supersedes `config/brand/DESIGN.md`, `deployment/remote/dashboard/Design.md`, `standards/design/v1.md`, `docs/40`, `docs/112` and the CC `/design-system` site, which are now pointers. Where old designs disagree, CC/CRM win.
 - Every visual asset and work surface uses ds tokens only (`--pe-*`, K-01 to K-03). A value needed twice is added in a ds PR, never as an app-local custom property. A UI PR names the ds rule ids it relies on (G-01), and a new pattern needs a ds PR first (G-04).
 - Rule ids are permanent. The old ids (`UX-`, `CMP-`, `M-`, `S-`, `D-`, `A-`, `G-`, `DSN-` …) are kept in brackets next to the ds rule that replaced them, so old PRs and docs still resolve.
 

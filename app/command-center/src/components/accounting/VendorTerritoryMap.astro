@@ -106,10 +106,10 @@ const sourceLabel = deferLoad ? "loading" : surface.source === "snapshot" ? "pre
     <div class="vendor-map-canvas-column">
       <div id="vendor-territory-google-map" class="vendor-google-map" role="application" aria-label="Google Map of PE offices and vendor branches"></div>
       <div class="vendor-map-legend" aria-label="Marker legend">
-        <span><i class="legend-ring" style="border-color:#16a34a"></i>Healthy</span>
-        <span><i class="legend-ring" style="border-color:#eab308"></i>Needs attention</span>
-        <span><i class="legend-ring" style="border-color:#dc2626"></i>Problem</span>
-        <span><i class="legend-ring" style="border-color:#64748b"></i>Out of scope</span>
+        <span><i class="legend-ring" style="border-color:var(--pe-color-status-light-good)"></i>Healthy</span>
+        <span><i class="legend-ring" style="border-color:var(--pe-color-status-light-warning)"></i>Needs attention</span>
+        <span><i class="legend-ring" style="border-color:var(--pe-color-status-light-critical)"></i>Problem</span>
+        <span><i class="legend-ring" style="border-color:var(--pe-text-tertiary)"></i>Out of scope</span>
         <span><img class="legend-badge" src="/vendor-icons/pe-office-badge.png" alt="" width="18" height="18" />PE office</span>
         <span><i class="legend-territory"></i>2-hr drive time (shared pricing)</span>
         <span class="legend-note">Branch discs carry the vendor logo; the ring shows status.</span>
@@ -240,10 +240,10 @@ const sourceLabel = deferLoad ? "loading" : surface.source === "snapshot" ? "pre
       }
 
       // --- Color lens: one map, three ways to read "where the issues are" ---
-      const LENS_GREEN = "#16a34a";
-      const LENS_YELLOW = "#eab308";
-      const LENS_RED = "#dc2626";
-      const LENS_GREY = "#64748b";
+      const LENS_GREEN = "var(--pe-color-status-light-good)";
+      const LENS_YELLOW = "var(--pe-color-status-light-warning)";
+      const LENS_RED = "var(--pe-color-status-light-critical)";
+      const LENS_GREY = "var(--pe-text-tertiary)";
 
       function inDriveTime(branch) {
         // Within a PE office 2-hour isochrone (covered/overlap) = in scope.
@@ -413,7 +413,7 @@ const sourceLabel = deferLoad ? "loading" : surface.source === "snapshot" ? "pre
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;")
           .replaceAll('"', "&quot;")
-          .replaceAll("'", "&#039;");
+          .replaceAll("'", "&apos;");
       }
 
       function numberText(value) {
@@ -480,7 +480,7 @@ const sourceLabel = deferLoad ? "loading" : surface.source === "snapshot" ? "pre
           path: google.maps.SymbolPath.CIRCLE,
           fillColor: lensColor(branch),
           fillOpacity: 0.96,
-          strokeColor: branch.markerPriority === "needs_office_route" ? "#78350f" : "#ffffff",
+          strokeColor: branch.markerPriority === "needs_office_route" ? "var(--pe-color-status-light-warning)" : "var(--pe-on-accent)",
           strokeOpacity: 1,
           strokeWeight: branch.markerPriority === "vendor_brand" ? 1.8 : 2.6,
           scale,
@@ -501,9 +501,9 @@ const sourceLabel = deferLoad ? "loading" : surface.source === "snapshot" ? "pre
         const large = size >= 50;
         return {
           path: google.maps.SymbolPath.CIRCLE,
-          fillColor: "#11133f",
+          fillColor: "var(--pe-band)",
           fillOpacity: 0.92,
-          strokeColor: "#ffffff",
+          strokeColor: "var(--pe-on-accent)",
           strokeWeight: 3,
           scale: large ? 18 : size >= 20 ? 15 : 12,
         };
@@ -593,10 +593,10 @@ const sourceLabel = deferLoad ? "loading" : surface.source === "snapshot" ? "pre
             // rather than sit at the edge of visibility.
             const polygon = new google.maps.Polygon({
               paths: office.boundary.coordinates[0].map((point) => ({ lat: point[1], lng: point[0] })),
-              strokeColor: "#0f766e",
+              strokeColor: "var(--pe-color-status-light-info)",
               strokeOpacity: 0.85,
               strokeWeight: 2.4,
-              fillColor: "#0f766e",
+              fillColor: "var(--pe-color-status-light-info)",
               fillOpacity: 0.13,
               map: state.map,
               title: `${office.name} — ${office.driveTimeMinutes ?? 120}-minute drive time`,
@@ -667,14 +667,14 @@ const sourceLabel = deferLoad ? "loading" : surface.source === "snapshot" ? "pre
             label: single
               ? {
                   text: String(group.branches.length),
-                  color: "#0f172a",
+                  color: "var(--pe-text)",
                   fontSize: "11px",
                   fontWeight: "800",
                   className: "vendor-cluster-count",
                 }
               : {
                   text: String(group.branches.length),
-                  color: "#ffffff",
+                  color: "var(--pe-on-accent)",
                   fontSize: "12px",
                   fontWeight: "800",
                 },

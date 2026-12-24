@@ -42,7 +42,7 @@ const ACTION_SHORT: Record<string, string> = {
 const daysChipStyle = (days: number) => {
   const t = Math.min(Math.max(days, 0), 365) / 365;
   const hue = Math.round(120 * (1 - t));
-  return `background:hsl(${hue} 72% 38%);color:#fff`;
+  return `background:hsl(${hue} 72% 38%);color: var(--on-panel)`;
 };
 
 const reps = [...new Set(board.groups.flatMap((g) => g.jobs.map((j) => j.salesperson)))].sort((a, b) => a.localeCompare(b));
@@ -92,9 +92,9 @@ const gmBasisLabel: Record<string, string> = {
       <span class="runtime-pill" data-tone={runtimeTone}><span class="signal-dot" aria-hidden="true"></span>{runtimeLabel}</span>
       <span class="fw-count">{generatedAt}</span>
       <div class="fw-theme" role="group" aria-label="Theme">
-        <button type="button" data-set-theme="system" class="is-active">System</button>
-        <button type="button" data-set-theme="light">Light</button>
-        <button type="button" data-set-theme="dark">Dark</button>
+        <button type="button" class="cc-theme-btn is-active" data-set-theme="system">System</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="light">Light</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="dark">Dark</button>
       </div>
     </div>
 
@@ -274,17 +274,11 @@ const gmBasisLabel: Record<string, string> = {
   </section>
 
   <style is:global>
-    /* Theme variables — brand palette (navy #11133f · gold #eaa221), light
+    /* Theme variables — brand palette (navy var(--pe-band) · gold var(--pe-wayfinding)), light
        defaults with a dark override, same mechanism + `ivTheme` preference as
        Invoice Audit so the choice carries across tabs. Zebra rows tint with
        the brand navy in light mode and lift in dark. */
     .fw {
-      --bg: #f4f6f9; --panel: #ffffff; --ink: #1c2733; --muted: #6b7886; --line: #e3e8ef;
-      --zebra: #f0f1f8; --navy: #11133f; --gold: #eaa221;
-      --fill-bg: #fbedd2; --fill-cell: #fffbeb; --warn-bg: #fbedd2;
-      --green: #137a4d; --green-bg: #e3f5ec; --red: #a51f1f; --orange: #a4480d; --purple: #5b46d8;
-      --teal: #0f766e; --teal-dark: #115e59;
-      --saved-bg: #ecfdf3; --saved-line: #12b76a; --failed-bg: #fef3f2; --failed-line: #f04438;
       display: grid; gap: 14px;
       background: var(--bg); color: var(--ink);
       margin: calc(-1 * var(--space-4, 16px)) -28px calc(-1 * var(--space-6, 24px));
@@ -292,26 +286,19 @@ const gmBasisLabel: Record<string, string> = {
       font-family: var(--font-sans, Inter, system-ui, sans-serif);
       overflow-x: clip;
     }
-    .fw[data-theme="dark"] {
-      --bg: #0f141b; --panel: #161d27; --ink: #e6edf5; --muted: #8b98a8; --line: #27313e;
-      --zebra: #1a2230; --gold: #f2cf6b;
-      --fill-bg: #3a3115; --fill-cell: #2a2410; --warn-bg: #4d3800;
-      --green: #7ee2ad; --green-bg: #123626; --red: #ff8585; --orange: #f3a766; --purple: #8a7bff;
-      --saved-bg: #123626; --saved-line: #12b76a; --failed-bg: #3d1a1a; --failed-line: #f04438;
-    }
-    .fw .fw-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fw .fw-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .fw .fw-title { margin: 0; font-size: 18px; color: var(--ink); }
     .fw .fw-sub { color: var(--muted); font-size: 12.5px; }
     .fw .fw-spacer { flex: 1; }
     .fw .fw-count { color: var(--muted); font-size: 12px; }
     .fw .fw-theme { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--panel); }
     .fw .fw-theme button { appearance: none; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; padding: 7px 12px; cursor: pointer; font-family: inherit; }
-    .fw .fw-theme button.is-active { background: var(--navy); color: #fff; }
+    .fw .fw-theme button.is-active { background: var(--navy); color: var(--on-panel); }
     .fw .fw-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
     .fw .fw-select { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 12.5px; background: var(--panel); color: var(--ink); }
     .fw .fw-btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; text-decoration: none; }
     .fw .fw-btn:hover { border-color: var(--muted); }
-    .fw .fw-btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .fw .fw-btn-primary { background: var(--teal); border-color: var(--teal); color: var(--on-panel); }
     .fw .fw-btn-primary:hover { background: var(--teal-dark); }
     .fw .fw-btn-primary[disabled] { opacity: 0.6; cursor: wait; }
     .fw .fw-error { color: var(--red); font-size: 13px; }
@@ -403,7 +390,7 @@ const gmBasisLabel: Record<string, string> = {
        already the AccuLynx deep link. */
     .fw .fw-guess-trigger { appearance: none; border: none; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; display: inline-flex; align-items: center; gap: 5px; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fw .fw-guess-trigger:hover { text-decoration: underline; text-decoration-color: var(--gold); }
-    .fw .fw-guess-dot { flex: none; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 999px; background: var(--gold); color: #1c2733; font-size: 10px; font-weight: 800; }
+    .fw .fw-guess-dot { flex: none; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 999px; background: var(--gold); color: var(--pe-role-light-text); font-size: 10px; font-weight: 800; }
     .fw .fw-guess { position: fixed; z-index: 50; max-width: 460px; background: var(--panel); color: var(--ink); border: 1px solid var(--gold); border-radius: 10px; box-shadow: 0 10px 34px rgba(0,0,0,0.28); padding: 12px 14px; display: grid; gap: 6px; }
     .fw .fw-guess-head { display: flex; align-items: baseline; gap: 10px; }
     .fw .fw-guess-head strong { font-size: 13px; }
