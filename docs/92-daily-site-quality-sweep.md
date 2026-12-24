@@ -23,7 +23,7 @@ America/Chicago** on the US agent host (178.156.203.23, PE-US-AGENTS).
 | Check | Fails on |
 |---|---|
 | `/healthz` | unreachable, non-200, or `status != "ok"` |
-| Deploy drift | deployed `buildCommit` != `origin/main` (warning) |
+| Deploy drift | deployed `buildCommit` != `origin/main`, fetched first (warning; also warns when the fetch fails) |
 | `/api/*` probes | 5xx, 401/403, or breach of a per-route response-time budget |
 
 ## What it deliberately does NOT check
@@ -118,10 +118,16 @@ than listing rows, because a large select truncates silently.
 |---|---|---|---|
 | 1 | discrepancy re-audit rows with no office/agreement | error | mig 248 — 11 SRS claim lines / $2,879.55 became money with no citation |
 | 2 | received credit memo whose invoice still carries at_risk | error | mig 246 — $997.05 recovered but still reported owed |
-| 3 | at_risk $0 everywhere while disputed lines exist | error | mig 233 — the original "$0 looks like success" |
-| 3b | credit_memo_amount $0 everywhere while credits are received | error | mig 246, the same bug from the other side |
+| 3 | at_risk $0 on the 40 most recently disputed invoices | error | mig 233 — the original "$0 looks like success" |
+| 3b | credit_memo_amount $0 on every invoice with a received credit | error | mig 246, the same bug from the other side |
 | 4 | active agreements past expiry | warn | an expired book still pricing invoices |
 | 5 | active agreements with no source PDF | warn | a claim citing a document nobody can produce |
+
+Checks 2, 3 and 3b read `v_invoice_audit_invoice` one invoice at a time. The view re-prices
+every invoice it returns, so reading all of it runs into the 8 s `statement_timeout`; the
+received-credit check timed out that way on 71 runs between 2026-08-25 and 2026-12-21. Any
+DB check that cannot read its data is an **error**, never a silent pass. The checks live in
+`scripts/lib-site-sweep-checks.mjs`; tests in `scripts/tests/site-sweep-checks.test.mjs`.
 
 **First prod run, 2026-08-20: 0 errors** — checks 1–3b confirm migrations 246/248 hold.
 Two genuine warnings, both real:

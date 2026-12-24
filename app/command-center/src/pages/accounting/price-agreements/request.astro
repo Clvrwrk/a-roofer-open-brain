@@ -82,19 +82,19 @@ const genDate = req ? String(req.generated_at).slice(0, 10) : "";
   </section>
 
   <style is:global>
-    .par{padding:6px 4px 40px;color:var(--ink,#1c2733);font-size:13px}
+    .par{padding:6px 4px 40px;color:var(--ink,var(--pe-role-light-text));font-size:13px}
     .par-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
     .par-head h1{margin:0;font-size:19px}
-    .par-sub{margin:4px 0 0;color:var(--muted,#6b7886);font-size:12px}
+    .par-sub{margin:4px 0 0;color:var(--muted,var(--pe-role-light-text-tertiary));font-size:12px}
     .par-actions{display:flex;gap:8px;flex-wrap:wrap}
-    .par-btn{border:1px solid var(--line,#e3e8ef);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:650;color:var(--brand,#11133f);text-decoration:none;background:var(--panel,#fff)}
-    .par-empty{color:var(--muted,#6b7886);padding:20px 6px}
-    .par-email{background:var(--panel,#fff);border:1px solid var(--line,#e3e8ef);border-radius:12px;padding:20px 24px;max-width:1000px;line-height:1.55}
+    .par-btn{border:1px solid var(--line,var(--pe-role-light-hair-strong));border-radius:8px;padding:7px 11px;font-size:12px;font-weight:650;color:var(--brand,var(--pe-band));text-decoration:none;background:var(--panel,var(--pe-on-accent))}
+    .par-empty{color:var(--muted,var(--pe-role-light-text-tertiary));padding:20px 6px}
+    .par-email{background:var(--panel,var(--pe-on-accent));border:1px solid var(--line,var(--pe-role-light-hair-strong));border-radius:12px;padding:20px 24px;max-width:1000px;line-height:1.55}
     .par-email h2{font-size:15px;margin:18px 0 4px}
-    .par-email h3{font-size:12.5px;margin:12px 0 6px;color:var(--muted,#6b7886);text-transform:uppercase;letter-spacing:.03em}
+    .par-email h3{font-size:12.5px;margin:12px 0 6px;color:var(--muted,var(--pe-role-light-text-tertiary));text-transform:uppercase;letter-spacing:.03em}
     .par-email table{width:100%;border-collapse:collapse;margin:4px 0 10px}
-    .par-email th{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted,#6b7886);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,#e3e8ef)}
-    .par-email td{padding:5px 8px;border-bottom:1px solid var(--line,#e3e8ef);font-size:12.5px}
+    .par-email th{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted,var(--pe-role-light-text-tertiary));text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,var(--pe-role-light-hair-strong))}
+    .par-email td{padding:5px 8px;border-bottom:1px solid var(--line,var(--pe-role-light-hair-strong));font-size:12.5px}
     .par-email th.num,.par-email td.num{text-align:right;font-variant-numeric:tabular-nums}
     .par-email .mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
   </style>
