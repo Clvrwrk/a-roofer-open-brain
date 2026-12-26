@@ -149,7 +149,6 @@ export const INTEGRATIONS: IntegrationSpec[] = [
   { key: "int.betterstack", label: "Better Stack Uptime API", purpose: "Outside-in site monitors + job heartbeats", url: "https://uptime.betterstack.com/api/v2/monitors?per_page=1", authEnv: "BETTERSTACK_API_TOKEN", expectAuthed: 200, expectAnon: 401 },
   { key: "int.github", label: "GitHub API", purpose: "API reachability; authenticated deploy comparison is attested by scoped GitHub Actions", url: "https://api.github.com/", expectAnon: 200 },
   { key: "int.linear", label: "Linear", purpose: "Issue tracking (PEC tickets)", url: "https://api.linear.app/graphql", anonUrl: "https://api.linear.app/graphql", method: "POST", body: '{"query":"{ viewer { id } }"}', authEnv: "LINEAR_API_KEY", auth: "raw", expectAuthed: 200, expectAnon: 400 },
-  { key: "int.agentmail", label: "AgentMail", purpose: "Accounting service mailboxes", url: "https://api.agentmail.to/v0/inboxes", authEnv: "AGENTMAIL_API_KEY", expectAuthed: 200, expectAnon: 401 },
 ];
 
 export const FEEDS: FeedSpec[] = [
