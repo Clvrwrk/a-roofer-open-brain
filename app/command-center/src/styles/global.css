@@ -169,11 +169,23 @@ body.rail-collapsed .side-rail {
 .side-rail {
   display: flex;
   flex-direction: column;
-  gap: var(--pe-space-6);
+  gap: var(--pe-space-3);
   min-height: 100vh;
-  padding: var(--pe-space-6) var(--pe-space-4);
+  padding: 10px var(--pe-space-3) var(--pe-space-4);
   background: var(--pe-frame);
   color: var(--pe-on-navy-text);
+}
+
+.rail-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pe-space-4);
+}
+
+/* Phone-only parts of the rail; the 820px block below shows them. */
+.phone-menu-button,
+.phone-signed-in {
+  display: none;
 }
 
 .brand-lockup {
@@ -427,11 +439,11 @@ a.dept-link.is-active {
   align-items: center;
   justify-content: space-between;
   gap: var(--pe-space-6);
+  /* V5 Topbar (Figma 89:854): 76px, white, hairline, no shadow. */
   min-height: 76px;
-  padding: var(--pe-space-4) var(--pe-space-7) var(--pe-space-3);
+  padding: var(--pe-space-2) var(--pe-space-7);
   background: var(--card);
   border-bottom: 1px solid var(--pe-hair-strong);
-  box-shadow: var(--pe-elevation-card);
 }
 
 h1,
@@ -1654,7 +1666,7 @@ main {
   min-width: 232px;
   max-width: 280px;
   font-family: inherit;
-  color: var(--text-primary);
+  color: var(--pe-text);
 }
 
 .vmpop-eyebrow {
@@ -1806,7 +1818,7 @@ main {
   padding: 8px 10px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--pe-text);
   text-decoration: none;
 }
 
@@ -1857,7 +1869,18 @@ a.vmpop-link:hover {
   font-size: 13px;
   font-family: inherit;
   background: var(--panel);
-  color: var(--text-primary);
+  color: var(--pe-text);
+}
+
+.inline-action {
+  min-height: 36px;
+  border: 1px solid var(--pe-hair-strong);
+  border-radius: var(--pe-radius-sm);
+  padding: 0 var(--pe-space-3);
+  background: var(--card);
+  color: var(--pe-text);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .vmpop-save {
@@ -1866,8 +1889,8 @@ a.vmpop-link:hover {
   border: none;
   border-radius: 8px;
   padding: 8px 10px;
-  background: var(--accent, var(--pe-color-viz-light-3));
-  color: var(--on-panel);
+  background: var(--pe-accent);
+  color: var(--pe-on-accent);
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
@@ -3062,7 +3085,7 @@ a.vmpop-link:hover {
 }
 
 .accounting-metric-card[data-tone="ready"] {
-  border-color: var(--secondary-soft);
+  border-color: var(--color-secondary-soft);
 }
 
 .accounting-workbench {
@@ -3228,8 +3251,8 @@ a.vmpop-link:hover {
 }
 
 .accounting-dashboard-tile[data-readiness="live"] .status-badge {
-  background: var(--secondary-soft);
-  color: var(--secondary-container);
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary-container);
 }
 
 .accounting-dashboard-tile[data-readiness="partial"] .status-badge {
@@ -3300,7 +3323,7 @@ a.vmpop-link:hover {
 
 .live-metric-card[data-tone="ready"] {
   border-color: rgba(5, 150, 105, 0.22);
-  background: var(--secondary-soft);
+  background: var(--color-secondary-soft);
 }
 
 /* ---------------------------------------------------------------------------
@@ -4008,78 +4031,93 @@ a.vmpop-link:hover {
     grid-template-columns: 1fr;
   }
 
-  .side-rail {
+  /* V5 phone header (Figma 43:17795): a navy bar with the logo tile and one Menu button; the navigation opens under it. */
+  .side-rail,
+  body.rail-collapsed .side-rail {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
     min-height: 0;
-    padding: 12px 14px;
+    padding: 10px 16px;
   }
 
-  .brand-lockup {
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 10px;
-    max-width: 340px;
+  .logo-tile {
+    width: 104px;
+    height: 44px;
+    padding: 4px 5px;
   }
 
-  .brand-lockup img {
-    width: 92px;
-    height: auto;
-    max-height: 34px;
+  .phone-menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pe-space-2);
+    min-height: 44px;
+    padding: 0 var(--pe-space-4);
+    border: 0;
+    border-radius: var(--pe-radius-sm);
+    background: var(--pe-on-navy-selected);
+    color: var(--pe-on-navy-text);
+    font-size: 14px;
+    font-weight: 600;
   }
 
-  .brand-lockup strong {
-    font-size: 15px;
+  .phone-menu-button svg {
+    width: 20px;
+    height: 20px;
   }
 
-  .brand-lockup small {
-    font-size: 11px;
+  .side-rail .rail-divider,
+  .rail-toggle {
+    display: none;
   }
 
-  .primary-nav,
-  .department-stack {
-    gap: 6px;
-  }
-
-  .primary-nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .department-stack {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .rail-label {
+  .rail-menu {
+    display: none;
     grid-column: 1 / -1;
-    font-size: 10px;
+    gap: var(--pe-space-3);
+    padding: var(--pe-space-4) 0 var(--pe-space-2);
   }
 
-  .nav-link,
-  .department-link {
-    min-width: 0;
-    min-height: 34px;
-    padding: 7px 8px;
-    font-size: 12.5px;
-    line-height: 1.15;
+  .phone-menu-open .rail-menu {
+    display: flex;
   }
 
-  .nav-icon {
-    width: 18px;
-    height: 18px;
+  .rail-menu :is(.nav-link, .dept-summary, .dept-link) {
+    min-height: 44px;
+  }
+
+  .phone-signed-in {
+    display: block;
+    margin: 0;
+    padding: var(--pe-space-2) var(--pe-space-3) 0;
+    color: var(--pe-on-navy-tertiary);
+    font-size: 12px;
   }
 
   .department-link small {
     display: none;
   }
 
-  .top-bar,
   .filter-bar,
   .surface-heading,
   .snapshot-hero {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  /* The title is plain text on the canvas on phones; the session details live in the menu. */
+  .top-bar {
+    min-height: 0;
+    padding-block: var(--pe-space-4) 0;
+    background: none;
+    border-bottom: 0;
+  }
+
+  .top-bar .runtime-pill-stack,
+  .top-bar .operator-card {
+    display: none;
   }
 
   .app-main-map {
@@ -4094,11 +4132,6 @@ a.vmpop-link:hover {
     padding-top: 16px;
   }
 
-  .operator-cluster {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
 
   .operator-card,
   .runtime-pill {
