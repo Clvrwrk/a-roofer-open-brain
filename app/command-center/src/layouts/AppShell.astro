@@ -70,7 +70,13 @@ const deptIcon = (id: string) =>
             <img src="/logo/logo-horizontal-light.svg" alt="" width="156" height="71" />
           </span>
         </a>
+        <button type="button" class="phone-menu-button" id="phone-menu-button" aria-expanded="false" aria-controls="rail-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          Menu
+        </button>
         <div class="rail-divider" role="presentation"></div>
+
+        <div class="rail-menu" id="rail-menu">
 
         <nav class="primary-nav" aria-label="Primary">
           <a class:list={["nav-link", "nav-home", homeActive && "is-active"]} href={navHome.href} aria-current={homeActive ? "page" : undefined}>
@@ -115,6 +121,8 @@ const deptIcon = (id: string) =>
               </details>
             ))
           }
+        </div>
+        <p class="phone-signed-in">Signed in as {user.name}</p>
         </div>
       </aside>
 
@@ -167,6 +175,19 @@ const deptIcon = (id: string) =>
         } catch {
           // Preference persistence is best-effort only.
         }
+      });
+
+      // Phones: the menu stays closed behind one button so the page is the first thing on screen.
+      const phoneMenu = document.getElementById("phone-menu-button");
+      const setPhoneMenu = (open: boolean) => {
+        document.body.classList.toggle("phone-menu-open", open);
+        phoneMenu?.setAttribute("aria-expanded", String(open));
+      };
+      phoneMenu?.addEventListener("click", () => setPhoneMenu(!document.body.classList.contains("phone-menu-open")));
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !document.body.classList.contains("phone-menu-open")) return;
+        setPhoneMenu(false);
+        phoneMenu?.focus();
       });
 
       // Accordion: open one department at a time. Native <details> allows
