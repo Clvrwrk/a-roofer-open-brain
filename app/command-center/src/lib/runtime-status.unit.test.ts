@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attestedCommit, cadenceFromCron, classifyFeed, classifyProbe, classifyScheduled, heartbeatEvidence, monitorLight, worst } from "./runtime-status";
+import { attestedCommit, businessAgeMs, cadenceFromCron, classifyFeed, classifyProbe, classifyScheduled, heartbeatEvidence, monitorLight, worst } from "./runtime-status";
 import { resolveProbeUrl } from "./integration-probes.server";
 
 const NOW = Date.parse("2026-09-11T15:00:00Z");
@@ -45,6 +45,22 @@ describe("classifyFeed (docs/109 D5)", () => {
   });
   it("is green when current with rows", () => {
     expect(classifyFeed({ expectedWindowS: 2 * 86400, expectsRowsDaily: true, lastRowAt: ago(3600), rows24h: 4, laggingRows: 0, now: NOW }).light).toBe("green");
+  });
+  it("does not flag a weekday-only feed over the weekend (Monday 6 AM CT, last row Saturday)", () => {
+    // Relative to a Monday so the test does not hard-code a calendar date.
+    const monday6amCT = Date.UTC(2030, 0, 7, 12); // Mon 06:00 CT
+    const saturdayRow = new Date(monday6amCT - (2 * 86400 + 3.5 * 3600) * 1000).toISOString(); // Sat 02:30 CT
+    const r = classifyFeed({ expectedWindowS: 2 * 86400, expectsRowsDaily: true, businessDaysOnly: true, lastRowAt: saturdayRow, rows24h: 0, laggingRows: null, now: monday6amCT });
+    expect(r.light).toBe("green");
+  });
+  it("still flags a weekday-only feed that misses business days", () => {
+    const thursdayNoonCT = Date.UTC(2030, 0, 10, 18);
+    const mondayRow = new Date(thursdayNoonCT - 3 * 86400 * 1000).toISOString();
+    expect(classifyFeed({ expectedWindowS: 2 * 86400, expectsRowsDaily: true, businessDaysOnly: true, lastRowAt: mondayRow, rows24h: 0, laggingRows: null, now: thursdayNoonCT }).light).not.toBe("green");
+  });
+  it("counts only Monday–Friday hours", () => {
+    const fri6pmCT = Date.UTC(2030, 0, 5, 0); // Fri 18:00 CT
+    expect(businessAgeMs(fri6pmCT, fri6pmCT + 3 * 86400 * 1000)).toBe(24 * 3600 * 1000); // Fri 6pm → Mon 6pm
   });
   it("is red when stale beyond 2× the window", () => {
     expect(classifyFeed({ expectedWindowS: 3600, expectsRowsDaily: false, lastRowAt: ago(4 * 3600), rows24h: null, laggingRows: null, now: NOW }).light).toBe("red");

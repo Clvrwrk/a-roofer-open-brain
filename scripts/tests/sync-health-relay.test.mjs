@@ -11,3 +11,7 @@ test('uses the fixed destination, no watchdog impersonation, and validates monit
  await assert.rejects(relay('fixture',async()=>Response.json({healthy:true,monitorAt:'2000-01-01'}),now));
  await assert.rejects(relay('',fetcher,now));
 });
+test('reports Sentry rate limiting apart from an endpoint failure',async()=>{
+ await assert.rejects(relay('fixture',async()=>Response.json({healthy:false,rateLimited:true},{status:503})),/relay_sentry_rate_limited/);
+ await assert.rejects(relay('fixture',async()=>new Response('down',{status:502})),/relay_endpoint_failed/);
+});

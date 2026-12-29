@@ -1,11 +1,14 @@
 # 40 — Command Center Dashboard Design System (superseded)
 
+> Superseded by https://ds-v2.proexteriorsus.net/
+
 **Status:** superseded 2026-11-04 · **Owner:** Cleverwork · **First captured:** 2026-06-17
 
-This doc held the Command Center audit-dashboard look and feel (the Estimate Audit expand tree and the Invoice Audit two-panel queue). It is replaced by the Pro Exteriors design system (`@proexteriors/ds`).
+This doc held the Command Center audit-dashboard look and feel (the Estimate Audit expand tree and the Invoice Audit two-panel queue). Visual authority now lives on ds-v2 only.
 
-- **Live reference:** https://ds.proexteriorsus.net
-- **Rules:** `packages/ds/RULES.md` in [Clvrwrk/CRM_PWA](https://github.com/Clvrwrk/CRM_PWA) (package `@proexteriors/ds` 1.0.0; on branch `claude/pe-design-system-v1`, CRM_PWA PR #268, until it merges)
+- **Live reference:** https://ds-v2.proexteriorsus.net/
+- **Agent rules:** https://ds-v2.proexteriorsus.net/agent-rules.md
+- **Components:** https://ds-v2.proexteriorsus.net/agents/components.json
 - **Check:** `node packages/ds/scripts/lint.mjs <app dir>` (in CRM_PWA)
 
 Its rules now live in ds: nested trees (§5) → N-01 to N-14; persisted filter and open state (§6) → F-06; inline edits and recalculation (§5) → B-07; paged reads (§8) → T-11; grouped columns (§5) → T-07.

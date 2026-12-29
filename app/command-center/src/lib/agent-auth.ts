@@ -37,7 +37,7 @@ export function buildProtectedResourceMetadata(env: RuntimeEnv = getRuntimeEnv()
   return {
     resource: config.resource,
     resource_name: "Pro Exteriors Open Brain Command Center",
-    resource_logo_uri: `${config.origin}/brand-mark.svg`,
+    resource_logo_uri: `${config.origin}/logo/logo-horizontal-light.svg`,
     authorization_servers: [config.issuer],
     scopes_supported: agentAuthScopes,
     bearer_methods_supported: ["header"],

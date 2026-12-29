@@ -56,8 +56,8 @@ const payload = JSON.stringify({ docs: data.docs }).replace(/</g, "\\u003c");
 </AppShell>
 
 <style is:global>
-  .plr{--bg:#f4f6f9;--panel:#fff;--ink:#1c2733;--muted:#6b7886;--line:#e3e8ef;padding:4px 2px;color:var(--ink)}
-  @media (prefers-color-scheme: dark){ .plr{--bg:#0f141b;--panel:#161d27;--ink:#e6edf5;--muted:#8b98a8;--line:#27313e} }
+  .plr{--bg:var(--pe-role-light-surface);--panel:var(--pe-on-accent);--ink:var(--pe-role-light-text);--muted:var(--pe-role-light-text-tertiary);--line:var(--pe-role-light-hair-strong);padding:4px 2px;color:var(--ink)}
+  @media (prefers-color-scheme: dark){ .plr{--bg:var(--pe-role-dark-surface);--panel:var(--pe-role-dark-card);--ink:var(--pe-role-dark-text);--muted:var(--pe-role-dark-text-tertiary);--line:var(--pe-role-dark-hair-strong)} }
   .plr-lead{color:var(--muted);font-size:13px;margin:0 0 16px}
   .plr-empty{color:var(--muted)}
   .plr-doc{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;padding:4px 14px 12px}
@@ -65,21 +65,21 @@ const payload = JSON.stringify({ docs: data.docs }).replace(/</g, "\\u003c");
   .plr-doc-name{font-weight:650}
   .plr-doc-tags{display:flex;align-items:center;gap:8px}
   .plr .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:8px}
-  .plr .pill-grey{background:rgba(140,150,170,.16);color:#8a93a6} .plr .pill-green{background:rgba(46,158,91,.16);color:#2e9e5b}
-  .plr .pill-orange{background:rgba(208,138,29,.16);color:#d08a1d} .plr .pill-red{background:rgba(208,73,75,.16);color:#d0494b}
-  .plr .pill-purple{background:rgba(147,112,219,.18);color:#9370db}
-  .plr-promote{background:#9370db;color:#fff;border:none;border-radius:9px;padding:6px 12px;font-weight:650;font-size:12px;cursor:pointer}
+  .plr .pill-grey{background:rgba(140,150,170,.16);color:var(--pe-text-faint)} .plr .pill-green{background:rgba(46,158,91,.16);color:var(--pe-color-status-light-good)}
+  .plr .pill-orange{background:rgba(208,138,29,.16);color:var(--pe-color-status-light-warning)} .plr .pill-red{background:rgba(208,73,75,.16);color:var(--pe-color-status-light-critical)}
+  .plr .pill-purple{background:rgba(147,112,219,.18);color:var(--pe-color-viz-light-2)}
+  .plr-promote{background:var(--pe-color-viz-light-2);color: var(--on-panel);border:none;border-radius:9px;padding:6px 12px;font-weight:650;font-size:12px;cursor:pointer}
   .plr-promote:hover{filter:brightness(1.08)} .plr-promote:disabled{opacity:.5;cursor:default}
   .plr-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
   .plr-table th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:6px 8px;border-bottom:1px solid var(--line)}
   .plr-table td{padding:5px 8px;border-bottom:1px solid var(--line);color:var(--ink)} .plr-table .num{text-align:right;font-variant-numeric:tabular-nums}
   .plr-fam{color:var(--muted)}
   .plr-item{width:120px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:3px 6px;font-size:12px}
-  .plr-stat.plr-high{background:rgba(46,158,91,.16);color:#2e9e5b} .plr-stat.plr-review{background:rgba(208,138,29,.16);color:#d08a1d}
-  .plr-stat.plr-none{background:rgba(208,73,75,.16);color:#d0494b} .plr-stat.plr-confirmed{background:rgba(46,158,91,.28);color:#2e9e5b}
-  .plr-stat.plr-rejected{background:rgba(140,150,170,.16);color:#8a93a6} .plr-stat.plr-promoted{background:rgba(147,112,219,.18);color:#9370db}
+  .plr-stat.plr-high{background:rgba(46,158,91,.16);color:var(--pe-color-status-light-good)} .plr-stat.plr-review{background:rgba(208,138,29,.16);color:var(--pe-color-status-light-warning)}
+  .plr-stat.plr-none{background:rgba(208,73,75,.16);color:var(--pe-color-status-light-critical)} .plr-stat.plr-confirmed{background:rgba(46,158,91,.28);color:var(--pe-color-status-light-good)}
+  .plr-stat.plr-rejected{background:rgba(140,150,170,.16);color:var(--pe-text-faint)} .plr-stat.plr-promoted{background:rgba(147,112,219,.18);color:var(--pe-color-viz-light-2)}
   .plr-actions{white-space:nowrap}
   .plr-ok,.plr-no{border:none;border-radius:6px;width:26px;height:24px;cursor:pointer;font-weight:700;margin-right:4px}
-  .plr-ok{background:rgba(46,158,91,.18);color:#2e9e5b} .plr-no{background:rgba(208,73,75,.16);color:#d0494b}
+  .plr-ok{background:rgba(46,158,91,.18);color:var(--pe-color-status-light-good)} .plr-no{background:rgba(208,73,75,.16);color:var(--pe-color-status-light-critical)}
   tr[data-status="rejected"]{opacity:.5} tr[data-status="promoted"]{opacity:.6}
 </style>

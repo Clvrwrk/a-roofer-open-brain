@@ -175,9 +175,9 @@ const t = data.totals;
 
 <style is:global>
   .cmt{
-    --bg:#f4f6f9; --panel:#ffffff; --panel2:#f7f8fb; --ink:#1c2733; --muted:#6b7886; --line:#e3e8ef;
-    --brand:#5b46d8; --brand-bg:#efecfd; --green:#137a4d; --green-bg:#e3f5ec; --yellow:#946400; --yellow-bg:#fbf0d4;
-    --red:#a51f1f; --red-bg:#fbe2e2; --grey:#5a6573; --grey-bg:#eceff4;
+    --bg:var(--pe-role-light-surface); --panel:var(--pe-on-accent); --panel2:var(--pe-role-light-surface-raised); --ink:var(--pe-role-light-text); --muted:var(--pe-role-light-text-tertiary); --line:var(--pe-role-light-hair-strong);
+    --brand:var(--pe-color-viz-light-3); --brand-bg:var(--pe-color-navy-50); --green:var(--pe-color-status-light-good); --green-bg:var(--pe-status-good-bg); --yellow:var(--pe-color-status-light-warning); --yellow-bg:var(--pe-status-warning-bg);
+    --red:var(--pe-color-status-light-critical); --red-bg:var(--pe-status-critical-bg); --grey:var(--pe-role-light-text-secondary); --grey-bg:var(--pe-role-light-surface-sunken);
     --cmt-bleed:28px;
     background:var(--bg); color:var(--ink);
     margin:calc(-1 * var(--space-4, 16px)) calc(-1 * var(--cmt-bleed)) calc(-1 * var(--space-6, 24px));

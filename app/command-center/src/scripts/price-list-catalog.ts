@@ -13,8 +13,14 @@ if (dataEl && root) {
 
   const money = (n: number) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
   const num = (n: number) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
-  const PALETTE = ["#5b46d8", "#0e9f6e", "#d97706", "#0891b2", "#db2777", "#65a30d", "#2563eb", "#9333ea", "#dc2626", "#0d9488"];
-  const OTHER = "#9aa6b4";
+  const peVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const PALETTE = [
+    "--pe-color-viz-light-3", "--pe-color-status-light-good", "--pe-color-status-light-warning",
+    "--pe-color-status-light-info", "--pe-color-viz-light-1", "--pe-color-status-light-good",
+    "--pe-color-viz-light-3", "--pe-color-viz-light-2", "--pe-color-status-light-critical",
+    "--pe-color-status-light-info",
+  ].map((n) => peVar(n));
+  const OTHER = peVar("--pe-color-viz-light-other");
 
   /* theme toggle */
   const mq = window.matchMedia("(prefers-color-scheme: dark)");

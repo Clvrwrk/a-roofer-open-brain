@@ -36,7 +36,7 @@ The production Docker context is this directory: its package files, `public/`, `
 | `/executive/*` | Pipeline, cash flow/runway and fixed-cost surfaces. |
 | `/sales/*`, `/marketing/*`, `/system/*` | Department and system routes; live Sales paths may be owned by the CRM companion router. |
 | `/agents`, `/api/system/sync-health` | Runtime and integration monitoring with authorization/readiness distinctions. |
-| `/design-system/*` | Retired 2026-11-04: 301 redirect to https://ds.proexteriorsus.net (the Pro Exteriors design system, `@proexteriors/ds`). |
+| `/design-system/*` | Retired: redirect to https://ds-v2.proexteriorsus.net (see [`DESIGN.md`](DESIGN.md)). |
 | `/api/agent/*` | Authorized agent identities, queues and supported actions. |
 | `/auth/*` | WorkOS sign-in/session flows. |
 | `/oauth2/*` and reserved OAuth endpoints | Partial/reserved interfaces; do not infer a complete OAuth authorization server. |
@@ -48,6 +48,7 @@ The authoritative route list is [`src/pages/`](src/pages/), not an exhaustive pr
 
 ```bash
 npm test
+npm run brand:verify   # ds-v2 strict official logo/favicon paths + hex ratchet
 npm run build
 ```
 
@@ -57,4 +58,4 @@ Check `/healthz` for the deployed `buildCommit`, then verify protected API denia
 
 ## Shared contracts
 
-Read the [repository conventions](../../CONVENTIONS.md), [CRM companion boundary](../../docs/111-crm-pwa-companion-repo.md), [pricing/UOM silo rules](../../docs/105-price-agreement-silo-rules.md), [design system](https://ds.proexteriorsus.net) and [self-healing loop](../../docs/127-self-healing-loop.md). Shared migrations, ingestion functions, provider adapters and deployment files remain at their repository-level roots.
+Read the [repository conventions](../../CONVENTIONS.md), [CRM companion boundary](../../docs/111-crm-pwa-companion-repo.md), [pricing/UOM silo rules](../../docs/105-price-agreement-silo-rules.md), [Command Center design system (ds-v2)](DESIGN.md), [brand compliance CI](../../docs/128-ds-v2-brand-compliance-ci.md), and [self-healing loop](../../docs/127-self-healing-loop.md). Shared migrations, ingestion functions, provider adapters and deployment files remain at their repository-level roots.

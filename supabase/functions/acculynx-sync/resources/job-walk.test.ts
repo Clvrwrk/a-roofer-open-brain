@@ -74,6 +74,7 @@ function makeJobWalkFetch(
 
     // F2: /financials/{id}/worksheet (checked before /financials)
     if (urlStr.includes("/worksheet")) {
+      if (worksheetResponse?.status === 204) return Promise.resolve(new Response(null, { status: 204 }));
       return Promise.resolve(new Response(JSON.stringify(worksheetResponse?.body ?? { items: [] }), {
         status: worksheetResponse?.status ?? 200, headers: { "content-type": "application/json" },
       }));
@@ -821,6 +822,18 @@ Deno.test("syncJobWalk — F2 KS-258: section totals land in columns and workshe
   const iRaw = events.findIndex((e, i) => i > 2 && e.table === "acculynx_raw");
   const iWs = events.findIndex((e) => e.table === "acculynx_job_worksheet_items");
   assertEquals(iRaw > -1 && iRaw < iWs, true);
+  assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
+});
+
+Deno.test("syncJobWalk — F2: a worksheet HTTP 204 means no worksheet, not a walk error", async () => {
+  const { mockFetch } = makeJobWalkFetch(["job-abc"], {}, { status: 200, body: KS258_FIN }, { status: 204, body: null });
+  const { sb, financialRows, upsertCalls, insertCalls } = makeWalkSb({});
+  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1");
+  assertEquals(financialRows.get("job-abc")!.approved_job_value, 21424.86);
+  // The 204 is still archived, no worksheet row is written, and the run's error count stays at zero.
+  const raw = insertCalls.filter((c) => c.table === "acculynx_raw").map((c) => c.row as Record<string, unknown>);
+  assertEquals(raw.some((r) => r.resource_type === "job_worksheet" && r.http_status === 204), true);
+  assertEquals(upsertCalls.filter((c) => c.table === "acculynx_job_worksheet_items"), []);
   assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
 });
 

@@ -1,11 +1,13 @@
 # 45 — Communications Dashboard (design note, superseded)
 
+> Superseded by https://ds-v2.proexteriorsus.net/
+
 **Status:** superseded 2026-11-04 · not built
 
-This was a design note (2026-06-19, Agreement Builder review point #4) for a Communications dashboard that tracks every pending outbound communication in one place. Its design guidance is replaced by the Pro Exteriors design system (`@proexteriors/ds`). The product idea itself is unchanged and still not built; a future build follows ds.
+This was a design note (2026-06-19, Agreement Builder review point #4) for a Communications dashboard that tracks every pending outbound communication in one place. Its design guidance is replaced by ds-v2. The product idea itself is unchanged and still not built; a future build follows [`agent-rules.md`](https://ds-v2.proexteriorsus.net/agent-rules.md).
 
-- **Live reference:** https://ds.proexteriorsus.net
-- **Rules:** `packages/ds/RULES.md` in [Clvrwrk/CRM_PWA](https://github.com/Clvrwrk/CRM_PWA) (package `@proexteriors/ds` 1.0.0; on branch `claude/pe-design-system-v1`, CRM_PWA PR #268, until it merges)
+- **Live reference:** https://ds-v2.proexteriorsus.net/
+- **Agent rules:** https://ds-v2.proexteriorsus.net/agent-rules.md
 - **Check:** `node packages/ds/scripts/lint.mjs <app dir>` (in CRM_PWA)
 
 The ds rules that cover what this note described: nothing leaves without a human (B-04), confirm text that names scope and recipients (B-03), agent vs human badges (B-08), KPI pills as work queues (P-03).

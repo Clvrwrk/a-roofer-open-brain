@@ -19,9 +19,9 @@ const { payload, backHref = "/accounting/invoice-audit", backLabel = "← Invoic
     {embedded ? <strong class="aq-title">{heading}</strong> : <a class="aq-back" href={backHref}>{backLabel}</a>}
     <span class="aq-spacer"></span>
     <div class="theme" role="group" aria-label="Theme">
-      <button type="button" data-set-theme="system" class="is-active">System</button>
-      <button type="button" data-set-theme="light">Light</button>
-      <button type="button" data-set-theme="dark">Dark</button>
+      <button type="button" class="cc-theme-btn is-active" data-set-theme="system">System</button>
+      <button type="button" class="cc-theme-btn" data-set-theme="light">Light</button>
+      <button type="button" class="cc-theme-btn" data-set-theme="dark">Dark</button>
     </div>
   </div>
 

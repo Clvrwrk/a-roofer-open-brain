@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {readConfig, ownsIssue, repositoryMarker,setBugLogField} from './self-heal/lib.mjs';
@@ -48,11 +48,10 @@ test('patch policy rejects infrastructure and accepts bounded app plus reproduct
  assert.equal(evaluatePatch(diff('app/command-center/src/lib/access-control.ts')+diff('app/command-center/src/lib/example.test.ts')).ok,false);
  assert.equal(evaluatePatch(diff('app/command-center/src/lib/example.ts')+diff('app/command-center/src/lib/example.test.ts')).ok,true);
 });
-test('publisher opens drafts, requests human review, never merges or deploys',()=>{
- const workflow=readFileSync(new URL('../.github/workflows/autofix.yml',import.meta.url),'utf8');
- assert.match(workflow,/gh pr create --draft --reviewer Clvrwrk/);
- assert.doesNotMatch(workflow,/gh pr merge|enableAutoMerge|COOLIFY_API|SUPABASE_SERVICE_ROLE_KEY/);
- assert.match(workflow,/--max-budget-usd 5/);
+test('the scheduled autofix publisher is retired (lean loop, 2026-12-21)',()=>{
+ assert.equal(existsSync(new URL('../.github/workflows/autofix.yml',import.meta.url)),false);
+ const triage=readFileSync(new URL('./self-heal/sentry-to-linear.mjs',import.meta.url),'utf8');
+ assert.match(triage,/export const AUTOFIX_RETIRED = true;/);
 });
 
 test('published receipt removes only labels still present and safely retries',async()=>{
@@ -78,11 +77,9 @@ test('Linear-normalized bullets replace and deduplicate bug log fields',()=>{
 });
 
 
-test('required and independent verification both block high or critical dependencies',()=>{
+test('required verification blocks high or critical dependencies',()=>{
  const required=readFileSync(new URL('../.github/workflows/verify.yml',import.meta.url),'utf8');
- const independent=readFileSync(new URL('../.github/workflows/autofix.yml',import.meta.url),'utf8');
  assert.match(required,/npm audit --audit-level=high --prefix app\/command-center/);
- assert.match(independent,/- id: typecheck_build_unit\s+run: npm audit --audit-level=high --prefix app\/command-center && npm test/);
 });
 
 

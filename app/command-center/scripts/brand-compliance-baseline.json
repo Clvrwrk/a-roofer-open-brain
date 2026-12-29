@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "description": "Legacy UI debt ratchet — empty after PEC-1119 (ds-v2 Layers B+C); any new entry is a regression.",
+  "ds_v2": "https://ds-v2.proexteriorsus.net/agent-rules.md",
+  "updated": "2026-12-23",
+  "ratchet": []
+}

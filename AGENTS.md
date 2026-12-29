@@ -55,7 +55,7 @@ When multiple AI agents work on this repo, do not share a checkout. **Stay align
 
 ## Long-list disclosure (app-wide UI rule)
 
-Follow ds rules **T-01 to T-05** and **F-06** at **https://ds.proexteriorsus.net** (`@proexteriors/ds`, rules in Clvrwrk/CRM_PWA `packages/ds/RULES.md`): an unbounded list opens at 10 rows behind "Show all N", in a pane that stays the same measured height collapsed and expanded, filtered before paging. Pointer: [`CONVENTIONS.md`](CONVENTIONS.md) §11a.
+Follow ds-v2 rules **T-01 to T-05** and **F-06** at **https://ds-v2.proexteriorsus.net/** ([`agent-rules.md`](https://ds-v2.proexteriorsus.net/agent-rules.md), [`agents/components.json`](https://ds-v2.proexteriorsus.net/agents/components.json), [`agents/assets.json`](https://ds-v2.proexteriorsus.net/agents/assets.json), shared verifier [Clvrwrk/brand-compliance-kit](https://github.com/Clvrwrk/brand-compliance-kit)): an unbounded list opens at 10 rows behind "Show all N", in a pane that stays the same measured height collapsed and expanded, filtered before paging. Pointer: [`CONVENTIONS.md`](CONVENTIONS.md) §11a.
 
 ## Attachment intake (app-wide UI rule, UX-11)
 
@@ -63,11 +63,11 @@ Follow ds rule **E-04** [UX-11]: a placeholder when empty, drag and drop, the de
 
 ## Mockup first, never a written spec (app-wide UI rule)
 
-No screen is ever built from a written tech spec (Chris, 2026-11-04). Before any UI code, every screen in the flow has (a) a full mockup, (b) a full brand-alignment audit against ds.proexteriorsus.net, and (c) a full gap analysis between the mockup and what the current data can supply. Chris signs off, then the build starts; the UI PR links all three. Pointer: [`CONVENTIONS.md`](CONVENTIONS.md) §11c.
+No screen is ever built from a written tech spec (Chris, 2026-11-04). Before any UI code, every screen in the flow has (a) a full mockup, (b) a full brand-alignment audit against https://ds-v2.proexteriorsus.net/ ([`agent-rules.md`](https://ds-v2.proexteriorsus.net/agent-rules.md)), and (c) a full gap analysis between the mockup and what the current data can supply. Chris signs off, then the build starts; the UI PR links all three. Pointer: [`CONVENTIONS.md`](CONVENTIONS.md) §11c.
 
-## Self-healing loop (every surface, by default)
+## Incident loop (every surface, by default)
 
-Every app, service and work surface ships inside the self-healing loop: Sentry -> deduped Linear bug log -> reproduce-first draft-PR fix (where a verify chain exists) -> human merge -> verify-and-close against production (resolve, or reopen with evidence). Nothing auto-merges; the fixing agent holds no credentials. A new surface is not done until it has a Sentry project, `/healthz` with `buildCommit`, and the vendored kit (`scripts/self-heal/`, `.github/workflows/self-heal.yml`). Contract: [`docs/127-self-healing-loop.md`](docs/127-self-healing-loop.md) and [`CONVENTIONS.md`](CONVENTIONS.md) §10d.
+**Lean incident loop (Chris, 2026-12-21; supersedes the autofix stages).** The loop exists for two goals only: 99% uptime on every PE front end, and every data feed current by 6 AM CT. Better Stack is the only pager: an uptime monitor per front end, a heartbeat per scheduled job, and the 6 AM data-freshness gate (`public.data_freshness_gate()`, migration 350, heartbeat 576418). Sentry carries application errors only; sync-health events are no longer sent to Sentry. Triage (`sentry-to-linear.mjs`) opens a Linear ticket only for a user-facing error (5xx or unhandled; never a 4xx, a warning, a provider outage or a sync-health event) and sets its due date: S1/S2 within 24 h, S3/S4 within 48 h. A bug/UI/UX ticket older than 48 h that is not new build work is a breach. The scheduled autofix agent is retired: a ticket is fixed by a human or an on-demand Claude thread (failing test first, draft PR, human merge), deployed within 24 h of merge, and closed by verify-and-close. A new surface still needs a Sentry project, `/healthz` with `buildCommit`, and a Better Stack monitor. Contract: [`docs/127-self-healing-loop.md`](docs/127-self-healing-loop.md) and [`CONVENTIONS.md`](CONVENTIONS.md) §10d.
 
 ## Session wrap-up / handoff
 

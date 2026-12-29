@@ -159,7 +159,7 @@ export async function loadKpiPills(env: RuntimeEnv = getRuntimeEnv()): Promise<K
   const cmInvoices = (cms.data ?? []).map((r) => r.invoice_number);
   if (cmInvoices.length) {
     // Chunk the .in() list (a long URL filter is its own truncation trap) and page each
-    // chunk — dropping invoices past #500 silently shrank the claim count.
+    // chunk — dropping invoices past offset 500 silently shrank the claim count.
     const CHUNK = 200;
     const lines: any[] = [];
     for (let i = 0; i < cmInvoices.length; i += CHUNK) {

@@ -103,10 +103,10 @@ const sections = [
     )}
 
     <style is:global>
-      :root{ --bg:#f4f6f9; --panel:#fff; --panel2:#f7f8fb; --ink:#1c2733; --muted:#6b7886; --line:#e3e8ef;
-        --green:#137a4d; --green-bg:#e3f5ec; --red:#a51f1f; --red-bg:#fbe2e2; --grey:#5a6573; --grey-bg:#eceff4; }
-      @media (prefers-color-scheme: dark){ :root{ --bg:#0f141b; --panel:#161d27; --panel2:#1c2530; --ink:#e6edf5; --muted:#8b98a8; --line:#27313e;
-        --green:#7ee2ad; --green-bg:#123626; --red:#ff8585; --red-bg:#3d1a1a; --grey:#9aa6b4; --grey-bg:#222c38; } }
+      :root{ --bg:var(--pe-role-light-surface); --panel:var(--pe-on-accent); --panel2:var(--pe-role-light-surface-raised); --ink:var(--pe-role-light-text); --muted:var(--pe-role-light-text-tertiary); --line:var(--pe-role-light-hair-strong);
+        --green:var(--pe-color-status-light-good); --green-bg:var(--pe-status-good-bg); --red:var(--pe-color-status-light-critical); --red-bg:var(--pe-status-critical-bg); --grey:var(--pe-role-light-text-secondary); --grey-bg:var(--pe-role-light-surface-sunken); }
+      @media (prefers-color-scheme: dark){ :root{ --bg:var(--pe-role-dark-surface); --panel:var(--pe-role-dark-card); --panel2:var(--pe-role-dark-surface-raised); --ink:var(--pe-role-dark-text); --muted:var(--pe-role-dark-text-tertiary); --line:var(--pe-role-dark-hair-strong);
+        --green:var(--pe-color-status-dark-good); --green-bg:var(--pe-role-dark-surface-sunken); --red:var(--pe-color-status-dark-critical); --red-bg:var(--pe-role-dark-surface-sunken); --grey:var(--pe-role-dark-text-secondary); --grey-bg:var(--pe-role-dark-surface-raised); } }
       *{box-sizing:border-box}
       body.pl{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;padding:18px 22px 40px;font-size:13px}
       .pl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
@@ -137,7 +137,7 @@ const sections = [
       .pl-table td.num{text-align:right;font-variant-numeric:tabular-nums}
       .pl-table .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
       .pl-empty{color:var(--muted);padding:30px 4px}
-      .pl-inherited{background:#efecfd;border:1px solid #5b46d8;color:#3d2f96;border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 14px}
+      .pl-inherited{background:var(--pe-color-navy-50);border:1px solid var(--pe-color-viz-light-3);color:var(--pe-color-viz-light-3);border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 14px}
     </style>
     <script>
       const s = document.getElementById("pl-search") as HTMLInputElement | null;

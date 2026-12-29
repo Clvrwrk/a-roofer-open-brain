@@ -510,7 +510,7 @@ const PLANNED_VENDORS: VendorMapVendor[] = [
     id: "planned-qxo",
     name: "QXO",
     slug: "qxo",
-    color: "#2563eb",
+    color: "var(--pe-color-viz-light-3)",
     isActive: false,
     isPlanned: true,
   },
@@ -518,23 +518,23 @@ const PLANNED_VENDORS: VendorMapVendor[] = [
     id: "planned-srs",
     name: "SRS Distribution",
     slug: "srs",
-    color: "#0f766e",
+    color: "var(--pe-color-status-light-info)",
     isActive: false,
     isPlanned: true,
   },
 ];
 
 const VENDOR_COLORS: Array<{ pattern: RegExp; color: string }> = [
-  { pattern: /\babc\b|abc supply/i, color: "#d71920" },
-  { pattern: /\bqxo\b/i, color: "#2563eb" },
-  { pattern: /\bsrs\b|srs distribution/i, color: "#0f766e" },
+  { pattern: /\babc\b|abc supply/i, color: "var(--pe-accent)" },
+  { pattern: /\bqxo\b/i, color: "var(--pe-color-viz-light-3)" },
+  { pattern: /\bsrs\b|srs distribution/i, color: "var(--pe-color-status-light-info)" },
 ];
 
 const MARKER_COLORS: Record<TerritoryMarkerPriority, string> = {
-  needs_office_route: "#eab308",
-  agreement_expired: "#eab308",
-  missing_branch_pricing: "#dc2626",
-  vendor_brand: "#0f766e",
+  needs_office_route: "var(--pe-color-status-light-warning)",
+  agreement_expired: "var(--pe-color-status-light-warning)",
+  missing_branch_pricing: "var(--pe-color-status-light-critical)",
+  vendor_brand: "var(--pe-color-status-light-info)",
 };
 
 async function selectAll<T extends Record<string, unknown>>(
@@ -692,7 +692,7 @@ function isAbcVendor(vendorName: string, vendorSlug: string) {
 
 function vendorColor(name: string, slug: string) {
   const lookup = `${name} ${slug}`;
-  return VENDOR_COLORS.find((item) => item.pattern.test(lookup))?.color ?? "#334155";
+  return VENDOR_COLORS.find((item) => item.pattern.test(lookup))?.color ?? "var(--pe-text-secondary)";
 }
 
 function plannedOrLiveVendors(rows: VendorRow[]) {

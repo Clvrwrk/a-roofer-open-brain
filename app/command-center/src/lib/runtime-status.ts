@@ -146,17 +146,36 @@ export interface FeedInput {
   rows24h: number | null;
   laggingRows: number | null;
   now: number;
+  /** The source only produces rows Monday to Friday (Central time), e.g. ABC invoices. */
+  businessDaysOnly?: boolean;
+}
+
+const weekdayCT = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "short" });
+/** Milliseconds between two instants, counting only Monday–Friday in Central time (hour resolution). */
+export function businessAgeMs(fromMs: number, toMs: number): number {
+  if (toMs <= fromMs) return 0;
+  const HOUR = 3_600_000;
+  let counted = 0;
+  // Cap the walk at 60 days; anything older is stale under every window we use.
+  for (let t = fromMs; t < toMs && t - fromMs < 60 * 86_400_000; t += HOUR) {
+    const day = weekdayCT.format(new Date(t));
+    if (day !== "Sat" && day !== "Sun") counted += Math.min(HOUR, toMs - t);
+  }
+  return counted;
 }
 
 /** D5 — data feed rule. Pure; unit-tested. */
 export function classifyFeed(input: FeedInput): { light: Light; headline: string } {
-  const { expectedWindowS, expectsRowsDaily, lastRowAt, rows24h, laggingRows, now } = input;
+  const { expectedWindowS, lastRowAt, rows24h, laggingRows, now, businessDaysOnly } = input;
+  // A weekday-only source is judged on business hours, and its "zero rows in 24 h"
+  // guard is covered by that age rule (a Monday morning has no Sunday rows).
+  const expectsRowsDaily = input.expectsRowsDaily && !businessDaysOnly;
   if (laggingRows != null && laggingRows > 0) {
     return { light: "red", headline: `${laggingRows} recent invoice${laggingRows === 1 ? "" : "s"} missing from the matview` };
   }
   if (!lastRowAt) return { light: "unknown", headline: "no rows yet" };
-  const ageMs = now - Date.parse(lastRowAt);
-  const age = humanAge(ageMs);
+  const ageMs = businessDaysOnly ? businessAgeMs(Date.parse(lastRowAt), now) : now - Date.parse(lastRowAt);
+  const age = humanAge(now - Date.parse(lastRowAt));
   if (ageMs > 2 * expectedWindowS * 1000) return { light: "red", headline: `stale · newest row ${age}` };
   if (ageMs > expectedWindowS * 1000) return { light: "yellow", headline: `ageing · newest row ${age}` };
   if (expectsRowsDaily && rows24h === 0) return { light: "yellow", headline: `fresh window but 0 rows in 24 h (green-but-empty)` };
@@ -354,7 +373,7 @@ export async function loadRuntimeBoard(env: RuntimeEnv = getRuntimeEnv(), now = 
   for (const feed of FEEDS) {
     const r = feedByKey.get(feed.key);
     const { light, headline } = r
-      ? classifyFeed({ expectedWindowS: feed.expectedWindowS, expectsRowsDaily: feed.expectsRowsDaily, lastRowAt: r.last_row_at, rows24h: r.rows_24h, laggingRows: r.lagging_rows, now })
+      ? classifyFeed({ expectedWindowS: feed.expectedWindowS, expectsRowsDaily: feed.expectsRowsDaily, businessDaysOnly: feed.businessDaysOnly, lastRowAt: r.last_row_at, rows24h: r.rows_24h, laggingRows: r.lagging_rows, now })
       : { light: "unknown" as Light, headline: "freshness view unavailable" };
     push({ key: `feed.${feed.key}`, group: "feeds", kind: "feed", label: feed.label, purpose: feed.purpose, light, headline,
       detail: feed.jobKey ? `produced by ${feed.jobKey}` : "human-driven ingest", cadenceLabel: `window ${cadenceLabel(feed.expectedWindowS)}`, lastAt: r?.last_row_at ?? null, evidence: [] });

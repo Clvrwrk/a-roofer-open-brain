@@ -51,9 +51,9 @@ const stateLine = (r: (typeof board.rows)[number]) => {
       <span class="runtime-pill" data-tone={runtimeTone}><span class="signal-dot" aria-hidden="true"></span>{runtimeLabel}</span>
       <span class="pr-count" id="pr-count">{generatedAt}</span>
       <div class="pr-theme" role="group" aria-label="Theme">
-        <button type="button" data-set-theme="system" class="is-active">System</button>
-        <button type="button" data-set-theme="light">Light</button>
-        <button type="button" data-set-theme="dark">Dark</button>
+        <button type="button" class="cc-theme-btn is-active" data-set-theme="system">System</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="light">Light</button>
+        <button type="button" class="cc-theme-btn" data-set-theme="dark">Dark</button>
       </div>
     </div>
 
@@ -174,12 +174,6 @@ const stateLine = (r: (typeof board.rows)[number]) => {
   <style is:global>
     /* Palette copied from Friday WIP (.fw) under the .pr prefix — design-system recipe step 4. */
     .pr {
-      --bg: #f4f6f9; --panel: #ffffff; --ink: #1c2733; --muted: #6b7886; --line: #e3e8ef;
-      --zebra: #f0f1f8; --navy: #11133f; --gold: #eaa221;
-      --fill-bg: #fbedd2; --fill-cell: #fffbeb; --warn-bg: #fbedd2;
-      --green: #137a4d; --green-bg: #e3f5ec; --red: #a51f1f; --orange: #a4480d; --purple: #5b46d8;
-      --teal: #0f766e; --teal-dark: #115e59;
-      --saved-bg: #ecfdf3; --saved-line: #12b76a; --failed-bg: #fef3f2; --failed-line: #f04438;
       display: grid; gap: 14px;
       background: var(--bg); color: var(--ink);
       margin: calc(-1 * var(--space-4, 16px)) -28px calc(-1 * var(--space-6, 24px));
@@ -187,14 +181,7 @@ const stateLine = (r: (typeof board.rows)[number]) => {
       font-family: var(--font-sans, Inter, system-ui, sans-serif);
       overflow-x: clip;
     }
-    .pr[data-theme="dark"] {
-      --bg: #0f141b; --panel: #161d27; --ink: #e6edf5; --muted: #8b98a8; --line: #27313e;
-      --zebra: #1a2230; --gold: #f2cf6b;
-      --fill-bg: #3a3115; --fill-cell: #2a2410; --warn-bg: #4d3800;
-      --green: #7ee2ad; --green-bg: #123626; --red: #ff8585; --orange: #f3a766; --purple: #8a7bff;
-      --saved-bg: #123626; --saved-line: #12b76a; --failed-bg: #3d1a1a; --failed-line: #f04438;
-    }
-    .pr [hidden] { display: none !important; }
+.pr [hidden] { display: none !important; }
     .pr .pr-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pr .pr-title { margin: 0; font-size: 18px; color: var(--ink); }
     .pr .pr-sub { color: var(--muted); font-size: 12.5px; }
@@ -202,7 +189,7 @@ const stateLine = (r: (typeof board.rows)[number]) => {
     .pr .pr-count { color: var(--muted); font-size: 12px; }
     .pr .pr-theme { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--panel); }
     .pr .pr-theme button { appearance: none; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; padding: 7px 12px; cursor: pointer; font-family: inherit; }
-    .pr .pr-theme button.is-active { background: var(--navy); color: #fff; }
+    .pr .pr-theme button.is-active { background: var(--navy); color: var(--on-panel); }
     .pr .pr-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
     .pr .pr-input { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 13px; background: var(--panel); color: var(--ink); font-family: inherit; }
     .pr .pr-input:focus-visible, .pr .pr-btn:focus-visible, .pr .pr-kpi:focus-visible, .pr .pr-showmore:focus-visible, .pr a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -251,7 +238,7 @@ const stateLine = (r: (typeof board.rows)[number]) => {
     .pr .pr-empty { margin: 0; padding: 14px; color: var(--muted); font-size: 13px; }
     .pr .pr-showmore { display: block; width: 100%; border: none; border-top: 1px solid var(--line); background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; padding: 7px 14px; cursor: pointer; text-align: left; }
     .pr .pr-showmore:hover { color: var(--ink); background: var(--zebra); }
-    .pr .pr-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 50; }
+    .pr .pr-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: var(--on-panel); padding: 10px 16px; border-radius: 9px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 50; }
     .pr .pr-toast.is-on { opacity: 1; }
     .pr .pr-toast[data-tone="failed"] { background: var(--red); }
     /* Decision dialog — one node reused by every row. */

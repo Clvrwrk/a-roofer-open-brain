@@ -1,0 +1,137 @@
+/**
+ * Command Center work-surface semantics (PEC-1119 / ds-v2).
+ * Maps legacy local aliases (--bg, --panel, --ink, …) to vendored pe-tokens only — no hex literals.
+ * Surfaces set data-theme="light"|"dark" on their root section (theme-pref.ts).
+ */
+
+.iv,
+.aq,
+.ea,
+.fw,
+.pr,
+.cfx,
+.cmt,
+.pab,
+.pac,
+.par,
+.pai,
+.parq,
+.palb,
+.pam,
+.plb,
+.sag,
+.epl {
+  --bg: var(--pe-role-light-surface);
+  --panel: var(--pe-role-light-card);
+  --panel2: var(--pe-role-light-surface-raised);
+  --ink: var(--pe-role-light-text);
+  --muted: var(--pe-role-light-text-tertiary);
+  --line: var(--pe-role-light-hair-strong);
+  --brand: var(--pe-band);
+  --brand-bg: var(--pe-color-navy-50);
+  --navy: var(--pe-band);
+  --gold: var(--pe-wayfinding);
+  --zebra: var(--pe-role-light-surface-sunken);
+  --green: var(--pe-color-status-light-good);
+  --green-bg: var(--pe-status-good-bg);
+  --yellow: var(--pe-color-status-light-warning);
+  --yellow-bg: var(--pe-status-warning-bg);
+  --orange: var(--pe-color-status-light-serious);
+  --orange-bg: var(--pe-status-warning-bg);
+  --red: var(--pe-color-status-light-critical);
+  --red-bg: var(--pe-status-critical-bg);
+  --grey: var(--pe-role-light-text-secondary);
+  --grey-bg: var(--pe-role-light-surface-sunken);
+  --accept: var(--pe-color-status-light-good);
+  --credit: var(--pe-color-status-light-critical);
+  --new: var(--pe-link);
+  --new-bg: var(--pe-color-navy-50);
+  --review: var(--pe-color-status-light-info);
+  --review-bg: var(--pe-color-navy-50);
+  --hold: var(--pe-color-status-light-warning);
+  --hold-bg: var(--pe-status-warning-bg);
+  --escalated: var(--pe-color-status-light-critical);
+  --escalated-bg: var(--pe-status-critical-bg);
+  --fill-bg: var(--pe-status-warning-bg);
+  --fill-cell: var(--pe-role-light-surface-raised);
+  --warn-bg: var(--pe-status-warning-bg);
+  --teal: var(--pe-color-status-light-info);
+  --teal-dark: var(--pe-color-status-light-info);
+  --chart-line: var(--pe-band);
+  --on-panel: var(--pe-on-accent);
+  --shadow: var(--pe-elevation-card);
+}
+
+.fw {
+  --purple: var(--pe-color-viz-light-3);
+  --saved-bg: var(--pe-status-good-bg);
+  --saved-line: var(--pe-color-status-light-good);
+  --failed-bg: var(--pe-status-critical-bg);
+  --failed-line: var(--pe-color-status-light-critical);
+}
+
+.iv[data-theme="dark"],
+.aq[data-theme="dark"],
+.ea[data-theme="dark"],
+.fw[data-theme="dark"],
+.pr[data-theme="dark"],
+.cfx[data-theme="dark"],
+.cmt[data-theme="dark"],
+.pab[data-theme="dark"],
+.pac[data-theme="dark"],
+.par[data-theme="dark"],
+.pai[data-theme="dark"],
+.parq[data-theme="dark"],
+.palb[data-theme="dark"],
+.pam[data-theme="dark"],
+.plb[data-theme="dark"],
+.sag[data-theme="dark"],
+.epl[data-theme="dark"] {
+  --bg: var(--pe-role-dark-surface);
+  --panel: var(--pe-role-dark-card);
+  --panel2: var(--pe-role-dark-surface-raised);
+  --ink: var(--pe-role-dark-text);
+  --muted: var(--pe-role-dark-text-tertiary);
+  --line: var(--pe-role-dark-hair-strong);
+  --brand: var(--pe-role-dark-link);
+  --brand-bg: var(--pe-role-dark-surface-sunken);
+  --navy: var(--pe-band);
+  --gold: var(--pe-wayfinding);
+  --zebra: var(--pe-role-dark-surface-sunken);
+  --green: var(--pe-color-status-dark-good);
+  --green-bg: var(--pe-role-dark-surface-sunken);
+  --yellow: var(--pe-color-status-dark-warning);
+  --yellow-bg: var(--pe-role-dark-surface-sunken);
+  --orange: var(--pe-color-status-dark-serious);
+  --orange-bg: var(--pe-role-dark-surface-sunken);
+  --red: var(--pe-color-status-dark-critical);
+  --red-bg: var(--pe-role-dark-surface-sunken);
+  --grey: var(--pe-role-dark-text-secondary);
+  --grey-bg: var(--pe-role-dark-surface-raised);
+  --accept: var(--pe-color-status-dark-good);
+  --credit: var(--pe-color-status-dark-critical);
+  --new: var(--pe-role-dark-link);
+  --new-bg: var(--pe-role-dark-surface-sunken);
+  --review: var(--pe-role-dark-link);
+  --review-bg: var(--pe-role-dark-surface-sunken);
+  --hold: var(--pe-color-status-dark-warning);
+  --hold-bg: var(--pe-role-dark-surface-sunken);
+  --escalated: var(--pe-color-status-dark-critical);
+  --escalated-bg: var(--pe-role-dark-surface-sunken);
+  --fill-bg: var(--pe-role-dark-surface-sunken);
+  --fill-cell: var(--pe-role-dark-surface-raised);
+  --warn-bg: var(--pe-role-dark-surface-sunken);
+  --teal: var(--pe-color-status-dark-info);
+  --teal-dark: var(--pe-color-status-dark-info);
+  --chart-line: var(--pe-role-dark-text);
+  --on-panel: var(--pe-on-accent);
+  --shadow: var(--pe-elevation-popover);
+}
+
+.fw[data-theme="dark"] {
+  --purple: var(--pe-color-viz-dark-3);
+  --saved-bg: var(--pe-role-dark-surface-sunken);
+  --saved-line: var(--pe-color-status-dark-good);
+  --failed-bg: var(--pe-role-dark-surface-sunken);
+  --failed-line: var(--pe-color-status-dark-critical);
+}

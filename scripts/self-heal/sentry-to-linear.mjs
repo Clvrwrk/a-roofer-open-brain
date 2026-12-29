@@ -211,6 +211,43 @@ export function classifyFixability(s, extraNeedsHumanCodes = []) {
 // ---------------------------------------------------------------------------
 // Linear issue content
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Lean-loop ticket gate (Chris, 2026-12-21; docs: "Lean incident loop")
+// ---------------------------------------------------------------------------
+// A Linear ticket carries a 24-48 h SLA, so only defects a user can hit get one. Uptime and data
+// freshness page through Better Stack; 4xx responses, warnings and sync-health events stay in Sentry.
+// The scheduled autofix agent is retired: tickets go to a human or an on-demand Claude thread.
+export const AUTOFIX_RETIRED = true;
+const CLIENT_ERROR_CODES = new Set([
+  ...AUTH_CODES, 'not_found', 'validation_failed', 'view_as_read_only', 'onboarding_required',
+  'bad_request', 'conflict', 'payload_too_large', 'unprocessable_entity',
+]);
+const SYNC_HEALTH_RE = /(^|\/)sync\/|Integration sync failure/i;
+
+export function ticketGate(s, sev, cls) {
+  if (s.userReport) return { file: true, reason: 'staff bug report' };
+  if (SYNC_HEALTH_RE.test(s.route || '') || SYNC_HEALTH_RE.test(s.title || '')) {
+    return { file: false, reason: 'sync health: the Better Stack 6 AM data-freshness heartbeat pages for this' };
+  }
+  if (s.level === 'warning' || s.level === 'info' || s.level === 'debug') {
+    return { file: false, reason: `${s.level}-level event stays in Sentry` };
+  }
+  const status = Number(s.status);
+  if ((status >= 400 && status < 500) || (s.errorCode && CLIENT_ERROR_CODES.has(s.errorCode))) {
+    return { file: false, reason: '4xx response: the API working as designed' };
+  }
+  if (cls && !cls.fixable && /infrastructure or provider outage/.test(cls.reason) && sev.severity !== 'S1') {
+    return { file: false, reason: 'provider or infrastructure outage: Better Stack uptime monitors page for this' };
+  }
+  return { file: true, reason: 'user-facing error' };
+}
+
+// SLA: S1/S2 resolved within 24 h, S3/S4 within 48 h. Written as the Linear due date.
+export function dueDateFor(severity, now = new Date()) {
+  const days = severity === 'S1' || severity === 'S2' ? 1 : 2;
+  return new Date(now.getTime() + days * 86400000).toISOString().slice(0, 10);
+}
+
 export function buildTitle(s, sev) {
   if (s.userReport) return truncate(`[${sev.severity}] User report on ${s.route || 'an unknown screen'} (${s.shortId})`, 200);
   return truncate(`[${sev.severity}] ${s.errorCode || s.errorType || 'Error'} on ${s.method ? s.method + ' ' : ''}${s.route || s.culprit || 'unknown route'} (${s.shortId})`, 200);
@@ -318,11 +355,19 @@ export async function runTriage({ cfg, sentry, linear, log = () => {} }) {
     const s = summarizeIssue(issue, latest, events, cfg, sentry.canonicalUrl(issue.id));
     const sev = classifySeverity(s);
     const cls = classifyFixability(s, cfg.extraNeedsHumanCodes);
-    const labelKeys = s.userReport ? ['bug', 'sourceUser', 'needsHuman'] : ['bug', 'sourceSentry', cls.fixable ? 'queued' : 'needsHuman'];
+    const labelKeys = s.userReport ? ['bug', 'sourceUser', 'needsHuman'] : ['bug', 'sourceSentry', 'needsHuman'];
     const base = { sentryId: s.sentryId, shortId: s.shortId, severity: sev.severity, fixable: cls.fixable, signature: s.signature, ...(s.userReport ? { source: 'user' } : {}) };
     // A user report is never filed under source:sentry; without its label it waits for the next run.
     if (s.userReport && !cfg.linear.labels.sourceUser) {
       const action = { ...base, action: 'skipped', reason: 'LINEAR_LABEL_SOURCE_USER is not set' };
+      actions.push(action); log(action);
+      continue;
+    }
+
+    // Lean-loop gate: decide before touching Linear, so out-of-scope issues never create or refresh tickets.
+    const gate = ticketGate(s, sev, cls);
+    if (!gate.file) {
+      const action = { ...base, action: 'not-ticketed', reason: gate.reason };
       actions.push(action); log(action);
       continue;
     }
@@ -358,7 +403,7 @@ export async function runTriage({ cfg, sentry, linear, log = () => {} }) {
       }
       if (marker && !stamped) description += `\n${marker}\n`;
       const names = labelNames(existing);
-      const requeue = s.regressed && cls.fixable && !['autofix:queued', 'autofix:running', 'autofix:pr-open'].some(n => names.has(n));
+      const requeue = !AUTOFIX_RETIRED && s.regressed && cls.fixable && !['autofix:queued', 'autofix:running', 'autofix:pr-open'].some(n => names.has(n));
       const action = { ...base, action: description === existing.description && !requeue && (!cfg.linear.humanAssigneeId || existing.assignee?.id === cfg.linear.humanAssigneeId) ? 'unchanged' : 'update', linear: existing.identifier, requeue };
       actions.push(action); log(action);
       if (cfg.apply && action.action === 'update') {
@@ -384,7 +429,7 @@ export async function runTriage({ cfg, sentry, linear, log = () => {} }) {
     const action = { ...base, action: 'create', title, labels: labelKeys };
     actions.push(action); log(action);
     if (cfg.apply) {
-      const created = await linear.createIssue({ title, description, priority: sev.priority, labelIds: labelKeys.map(k => cfg.linear.labels[k]), assigneeId: cfg.linear.humanAssigneeId || undefined });
+      const created = await linear.createIssue({ title, description, priority: sev.priority, dueDate: dueDateFor(sev.severity), labelIds: labelKeys.map(k => cfg.linear.labels[k]), assigneeId: cfg.linear.humanAssigneeId || undefined });
       await linear.attach(created.id, s.sentryUrl, `Sentry ${s.shortId}`, `${s.count} events, ${s.usersAffected} users`);
       await sentry.comment(s.sentryId, `Tracked in Linear ${created.identifier}: ${created.url}`);
       action.linear = created.identifier;

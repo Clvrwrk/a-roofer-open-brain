@@ -40,24 +40,24 @@ import AppShell from "../../../layouts/AppShell.astro";
 </AppShell>
 
 <style>
-  .doc{max-width:880px;font-family:var(--font-sans,Inter,system-ui,sans-serif);color:#1c2733;line-height:1.6}
+  .doc{max-width:880px;font-family:var(--font-sans,Inter,system-ui,sans-serif);color:var(--pe-role-light-text);line-height:1.6}
   .doc-back{margin:0 0 12px}
-  .doc-back a{color:#5b46d8;text-decoration:none;font-size:13px;font-weight:600}
+  .doc-back a{color:var(--pe-color-viz-light-3);text-decoration:none;font-size:13px;font-weight:600}
   .doc h1{font-size:26px;margin:6px 0 10px}
   .doc h2{font-size:18px;margin:26px 0 8px}
   .doc h3{font-size:14px;margin:8px 0 4px}
   .doc p{margin:8px 0;font-size:14px}
   .doc ul{margin:8px 0;padding-left:20px;font-size:14px}
   .doc li{margin:5px 0}
-  .doc b{color:#11133f}
+  .doc b{color:var(--pe-band)}
   .doc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
-  .doc-card{border:1px solid #e3e8ef;border-radius:12px;padding:14px;background:#fff}
-  .doc-card p{font-size:12.5px;color:#5a6573;margin:4px 0 0}
+  .doc-card{border:1px solid var(--pe-role-light-hair-strong);border-radius:12px;padding:14px;background: var(--panel)}
+  .doc-card p{font-size:12.5px;color:var(--pe-role-light-text-secondary);margin:4px 0 0}
   .doc .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700}
-  .doc .pill.a{background:#efecfd;color:#5b46d8}
-  .doc .pill.b{background:#e3f5ec;color:#137a4d}
-  .doc .pill.c{background:#eceff4;color:#5a6573}
-  .doc-src{color:#6b7886;font-size:12px;margin-top:22px}
-  .doc code{background:#eceff4;padding:1px 6px;border-radius:5px;font-size:12px}
+  .doc .pill.a{background:var(--pe-color-navy-50);color:var(--pe-color-viz-light-3)}
+  .doc .pill.b{background:var(--pe-status-good-bg);color:var(--pe-color-status-light-good)}
+  .doc .pill.c{background:var(--pe-role-light-surface-sunken);color:var(--pe-role-light-text-secondary)}
+  .doc-src{color:var(--pe-role-light-text-tertiary);font-size:12px;margin-top:22px}
+  .doc code{background:var(--pe-role-light-surface-sunken);padding:1px 6px;border-radius:5px;font-size:12px}
   @media (max-width:760px){ .doc-cards{grid-template-columns:1fr} }
 </style>

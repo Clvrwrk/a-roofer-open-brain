@@ -167,7 +167,7 @@ const reasonFor = (l: CmLine) => {
         <a class="cmw-btn cmw-secondary" href="/accounting/invoice-audit">← Invoice Audit</a>
       </div>
     </div>
-    <p class="cmw-note">Vendor-specific request emails build from <b>approved</b> invoices only (docs/81 decision 8). Approve or un-approve invoices from the Invoice Audit dashboard. Drafts below are awaiting approval and are excluded from the email.</p>
+    <p class="cmw-note">The audit adds new findings to each vendor's request every Tuesday until the request is sent. Check the email below, send it, then choose <b>Mark sent</b>. A draft is an invoice someone took out of the email; it stays out until it is approved again.</p>
 
     {receiptsPendingReview > 0 && (
       <p class="cmw-note cmw-warn"><b>{receiptsPendingReview} received credit memo(s) need review</b> — the line-by-line audit (original invoice vs credit, with sales tax broken out) lives on the chase surface: <a href={`/accounting/credit-memos/sent${vendorParam ? `?vendor=${encodeURIComponent(vendorParam)}` : ""}`}>review in Sent CM →</a></p>
@@ -336,57 +336,57 @@ const reasonFor = (l: CmLine) => {
      right half and stacked the action buttons (Chris 2026-09-01). */
   .cmw{padding:8px 4px 40px}
   /* Office → Vendor → Branch nesting, same visual grammar as .iv-office/.iv-branch */
-  .cmw-office{background:#fff;border:1px solid #e3e8ef;border-radius:14px;margin-bottom:12px;overflow:hidden}
+  .cmw-office{background: var(--panel);border:1px solid var(--pe-role-light-hair-strong);border-radius:14px;margin-bottom:12px;overflow:hidden}
   .cmw-office>summary{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;list-style:none}
   .cmw-office>summary::-webkit-details-marker{display:none}
   .cmw-office-name{font-weight:750;font-size:15px;flex:1}
-  .cmw-office-body{padding:4px 12px 12px;border-top:1px solid #e3e8ef}
-  .cmw-chev{color:#6b7886;transition:transform .15s;font-size:15px}
+  .cmw-office-body{padding:4px 12px 12px;border-top:1px solid var(--pe-role-light-hair-strong)}
+  .cmw-chev{color:var(--pe-role-light-text-tertiary);transition:transform .15s;font-size:15px}
   details[open]>summary .cmw-chev{transform:rotate(90deg)}
-  .cmw-mini{display:flex;gap:16px;align-items:center;font-size:12px;color:#6b7886}
+  .cmw-mini{display:flex;gap:16px;align-items:center;font-size:12px;color:var(--pe-role-light-text-tertiary)}
   .cmw-mini b{font-variant-numeric:tabular-nums}
   .cmw-mini em{font-style:normal;text-transform:uppercase;font-size:10px;letter-spacing:.03em}
-  .cmw-branch{border:1px solid #e3e8ef;border-radius:10px;margin:8px 0;background:#fff}
+  .cmw-branch{border:1px solid var(--pe-role-light-hair-strong);border-radius:10px;margin:8px 0;background: var(--panel)}
   .cmw-branch>summary{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;list-style:none;flex-wrap:wrap}
   .cmw-branch>summary::-webkit-details-marker{display:none}
   .cmw-branch-name{font-weight:700;font-size:13.5px}
-  .cmw-office .cmw-vendor{background:#f7f8fb;margin:8px 0}
+  .cmw-office .cmw-vendor{background:var(--pe-role-light-surface-raised);margin:8px 0}
   .cmw-emailprev{margin-top:18px}
   .cmw-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .cmw-bar h1{font-size:22px;margin:0}
   .cmw-actions{display:flex;gap:8px;flex-wrap:wrap}
-  .cmw-btn{border:1px solid #5b46d8;background:#5b46d8;color:#fff;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;text-decoration:none}
-  .cmw-btn.cmw-secondary{background:transparent;color:#5b46d8}
-  .cmw-note{font-size:13px;color:#6b7886;margin:10px 0 18px}
-  .cmw-empty{color:#6b7886;font-size:13px;padding:10px 2px}
-  .cmw-vendor{border:1px solid #e3e8ef;border-radius:12px;margin-bottom:14px;background:#fff}
+  .cmw-btn{border:1px solid var(--pe-color-viz-light-3);background:var(--pe-color-viz-light-3);color: var(--on-panel);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;text-decoration:none}
+  .cmw-btn.cmw-secondary{background:transparent;color:var(--pe-color-viz-light-3)}
+  .cmw-note{font-size:13px;color:var(--pe-role-light-text-tertiary);margin:10px 0 18px}
+  .cmw-empty{color:var(--pe-role-light-text-tertiary);font-size:13px;padding:10px 2px}
+  .cmw-vendor{border:1px solid var(--pe-role-light-hair-strong);border-radius:12px;margin-bottom:14px;background: var(--panel)}
   .cmw-vendor>summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;font-size:15px;flex-wrap:wrap}
-  .cmw-sum{color:#6b7886;font-size:13px;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .cmw-draft-pill{background:#fbf0d4;color:#946400;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+  .cmw-sum{color:var(--pe-role-light-text-tertiary);font-size:13px;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .cmw-draft-pill{background:var(--pe-status-warning-bg);color:var(--pe-color-status-light-warning);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
   .cmw-email{padding:6px 16px 16px;font-size:14px;line-height:1.5}
-  .cmw-email-meta{color:#888;font-size:12.5px}
+  .cmw-email-meta{color:var(--pe-text-faint);font-size:12.5px}
   .cmw-invoice{margin:18px 0 6px}
   .cmw-inv-head{margin:0 0 2px;font-size:14px}
-  .cmw-inv-meta{margin:0 0 6px;font-size:12px;color:#6b7886}
-  .cmw-inv-meta a{color:#5b46d8;text-decoration:none}
+  .cmw-inv-meta{margin:0 0 6px;font-size:12px;color:var(--pe-role-light-text-tertiary)}
+  .cmw-inv-meta a{color:var(--pe-color-viz-light-3);text-decoration:none}
   .cmw-inv-meta a:hover{text-decoration:underline}
-  .cmw-invoice table{width:100%;border-collapse:collapse;font-size:13px;border:1px solid #d0d0d0}
-  .cmw-invoice th,.cmw-invoice td{border:1px solid #d0d0d0;padding:6px;text-align:left}
+  .cmw-invoice table{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--pe-hair)}
+  .cmw-invoice th,.cmw-invoice td{border:1px solid var(--pe-hair);padding:6px;text-align:left}
   .cmw-invoice th.num,.cmw-invoice td.num{text-align:right}
-  .cmw-reason{color:#666;font-size:12px}
-  .cmw-drafts{border-top:1px dashed #e3e8ef;padding:10px 16px 14px}
-  .cmw-drafts-title{font-size:12px;color:#6b7886;font-weight:700;margin:0 0 6px}
-  .cmw-draft-block{border:1px solid #e3e8ef;border-radius:9px;margin:0 0 8px;background:#f7f8fb}
+  .cmw-reason{color:var(--pe-text-faint);font-size:12px}
+  .cmw-drafts{border-top:1px dashed var(--pe-role-light-hair-strong);padding:10px 16px 14px}
+  .cmw-drafts-title{font-size:12px;color:var(--pe-role-light-text-tertiary);font-weight:700;margin:0 0 6px}
+  .cmw-draft-block{border:1px solid var(--pe-role-light-hair-strong);border-radius:9px;margin:0 0 8px;background:var(--pe-role-light-surface-raised)}
   .cmw-draft-block>summary{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;cursor:pointer;flex-wrap:wrap}
-  .cmw-draft-block table{width:100%;border-collapse:collapse;font-size:12.5px;border-top:1px solid #e3e8ef}
-  .cmw-draft-block th,.cmw-draft-block td{border-bottom:1px solid #e3e8ef;padding:6px 8px;text-align:left}
+  .cmw-draft-block table{width:100%;border-collapse:collapse;font-size:12.5px;border-top:1px solid var(--pe-role-light-hair-strong)}
+  .cmw-draft-block th,.cmw-draft-block td{border-bottom:1px solid var(--pe-role-light-hair-strong);padding:6px 8px;text-align:left}
   .cmw-draft-block th.num,.cmw-draft-block td.num{text-align:right}
   .cmw-draft-block td.chk{text-align:center;width:64px}
-  .cmw-draft-block td.chk input{width:16px;height:16px;accent-color:#137a4d;cursor:pointer}
-  .cmw-noclaims{color:#6b7886;font-size:12px}
+  .cmw-draft-block td.chk input{width:16px;height:16px;accent-color:var(--pe-color-status-light-good);cursor:pointer}
+  .cmw-noclaims{color:var(--pe-role-light-text-tertiary);font-size:12px}
   .cmw-approve:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
-  .cmw-approve{border:1px solid #137a4d;background:#e3f5ec;color:#137a4d;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer}
-  .cmw-marksent{margin-left:8px;border-color:#5b46d8;background:#efecfd;color:#5b46d8}
+  .cmw-approve{border:1px solid var(--pe-color-status-light-good);background:var(--pe-status-good-bg);color:var(--pe-color-status-light-good);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer}
+  .cmw-marksent{margin-left:8px;border-color:var(--pe-color-viz-light-3);background:var(--pe-color-navy-50);color:var(--pe-color-viz-light-3)}
 </style>
 
 <script>

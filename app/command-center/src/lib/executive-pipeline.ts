@@ -359,7 +359,7 @@ export function dedupePipeline(rows: PipelineRow[]): PipelineRow[] {
   return [...unkeyed, ...byJobId.values()];
 }
 
-/** The 8 production acculynx_accounts.account_key values (RESEARCH.md, Open Question 3:
+/** The 9 production acculynx_accounts.account_key values (RESEARCH.md, Open Question 3:
  * treat program accounts (insurance_program, multi_family_commercial) as peer location
  * entries for v1's plain global filter bar, per D-13's discretion note). */
 export const KNOWN_ACCOUNT_KEYS = [
@@ -367,6 +367,7 @@ export const KNOWN_ACCOUNT_KEYS = [
   "florida",
   "georgia",
   "kansas_city",
+  "oklahoma",
   "texas",
   "wichita",
   "insurance_program",

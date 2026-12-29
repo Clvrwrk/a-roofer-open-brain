@@ -1,0 +1,331 @@
+/* Pro Exteriors V5 — Design Source of Truth Tokens (Synced 2026-12-22 from Figma FhiB8jRcYZc5FhY4aCujV1) */
+/* typography: Inter via @fontsource in AppShell */
+
+:root {
+  /* Field ramp (the workplace) */
+  --pe-color-field-50: #F6F8FB;
+  --pe-color-field-100: #EDF1F6;
+  --pe-color-field-200: #DFE6EF;
+  --pe-color-field-300: #C7CACE;
+  --pe-color-field-400: #A9ACB1;
+  --pe-color-field-500: #8C8F94;
+  --pe-color-field-600: #707378;
+  --pe-color-field-700: #55595D;
+  --pe-color-field-800: #3F4245;
+  --pe-color-field-850: #323437;
+  --pe-color-field-900: #282A2C;
+  --pe-color-field-950: #191B1C;
+  --pe-color-field-base: var(--pe-color-field-100);
+
+  /* Neutral alias (mirrors Field) */
+  --pe-color-neutral-50: #F6F8FB;
+  --pe-color-neutral-100: #EDF1F6;
+  --pe-color-neutral-200: #DFE6EF;
+  --pe-color-neutral-300: #C7CACE;
+  --pe-color-neutral-400: #A9ACB1;
+  --pe-color-neutral-500: #8C8F94;
+  --pe-color-neutral-600: #707378;
+  --pe-color-neutral-700: #55595D;
+  --pe-color-neutral-800: #3F4245;
+  --pe-color-neutral-850: #323437;
+  --pe-color-neutral-900: #282A2C;
+  --pe-color-neutral-950: #191B1C;
+  --pe-color-ink: #111E34;
+
+  /* Accent ramp (Red — single accent, pinned 600 #C22326) */
+  --pe-color-accent-50: #FFF4F2;
+  --pe-color-accent-100: #FFE4E0;
+  --pe-color-accent-200: #FFC8C1;
+  --pe-color-accent-300: #FFA096;
+  --pe-color-accent-400: #FF6A61;
+  --pe-color-accent-500: #ED3334;
+  --pe-color-accent-600: #C22326;
+  --pe-color-accent-700: #9B1C1F;
+  --pe-color-accent-800: #7B000B;
+  --pe-color-accent-850: #650007;
+  --pe-color-accent-900: #520004;
+  --pe-color-accent-950: #380002;
+  --pe-color-accent-base: var(--pe-color-accent-600);
+
+  /* Navy ramp (Frame — pinned 800 #193C5C, 900 #0C2442, 950 #0B1730) */
+  --pe-color-navy-50: #F2F7FF;
+  --pe-color-navy-100: #E1EBFF;
+  --pe-color-navy-200: #C9D7F1;
+  --pe-color-navy-300: #ACBDDD;
+  --pe-color-navy-400: #8DA0C4;
+  --pe-color-navy-500: #7184A9;
+  --pe-color-navy-600: #57698C;
+  --pe-color-navy-700: #404F6E;
+  --pe-color-navy-800: #193C5C;
+  --pe-color-navy-850: #232D42;
+  --pe-color-navy-900: #0C2442;
+  --pe-color-navy-950: #0B1730;
+
+  /* Slate ramp (Secondary text — pinned 600 #5B6B81) */
+  --pe-color-slate-50: #F1F7FF;
+  --pe-color-slate-100: #E2ECFA;
+  --pe-color-slate-200: #CBD8EB;
+  --pe-color-slate-300: #AEBED5;
+  --pe-color-slate-400: #8FA2BB;
+  --pe-color-slate-500: #7386A0;
+  --pe-color-slate-600: #5B6B81;
+  --pe-color-slate-700: #425268;
+  --pe-color-slate-800: #2F3D4F;
+  --pe-color-slate-850: #25303F;
+  --pe-color-slate-900: #1D2633;
+  --pe-color-slate-950: #121821;
+
+  /* Status tokens (reserved — always paired with icon silhouette) */
+  --pe-color-status-light-good: #1B694B;
+  --pe-color-status-light-warning: #80501A;
+  --pe-color-status-light-serious: #A85550;
+  --pe-color-status-light-critical: #B4152E;
+  --pe-color-status-light-info: #00769D;
+  --pe-status-good-bg: #E9F5EE;
+  --pe-status-warning-bg: #FFF5E6;
+  --pe-status-critical-bg: #FCEBF0;
+  --pe-wayfinding: #EAA221;
+
+  --pe-color-status-dark-good: #279936;
+  --pe-color-status-dark-warning: #AE7C00;
+  --pe-color-status-dark-serious: #C36D67;
+  --pe-color-status-dark-critical: #FF6A61;
+  --pe-color-status-dark-info: #008FBE;
+
+  /* Data-viz series (CVD-validated, worst pair dE 14.4; excludes accent red) */
+  --pe-color-viz-light-1: #9F285A;
+  --pe-color-viz-light-2: #A77600;
+  --pe-color-viz-light-3: #4151B6;
+  --pe-color-viz-light-4: #008EB2;
+  --pe-color-viz-light-other: #8A929F;
+  --pe-color-viz-light-highlight: #C22326;
+
+  --pe-color-viz-dark-1: #CF5582;
+  --pe-color-viz-dark-2: #CB9E00;
+  --pe-color-viz-dark-3: #667CE5;
+  --pe-color-viz-dark-4: #00B8D7;
+  --pe-color-viz-dark-other: #747D8B;
+  --pe-color-viz-dark-highlight: #FF6A61;
+
+  /* Chart role tokens */
+  --pe-chart-1: #193C5C;
+  --pe-chart-2: #8498B4;
+  --pe-chart-highlight: #C22326;
+
+  /* Sequential & diverging ramps */
+  --pe-color-seq-1: #EDF1F6;
+  --pe-color-seq-2: #DFE6EF;
+  --pe-color-seq-3: #A9ACB1;
+  --pe-color-seq-4: #8C8F94;
+  --pe-color-seq-5: #707378;
+  --pe-color-seq-6: #55595D;
+  --pe-color-div-negative: #8C8F94;
+  --pe-color-div-mid: #8A929F;
+  --pe-color-div-positive: #9B1C1F;
+
+  /* Semantic roles — Light mode (default) */
+  --pe-role-light-surface: #EDF1F6;
+  --pe-role-light-surface-raised: #F6F8FB;
+  --pe-role-light-surface-sunken: #E9EEF5;
+  --pe-role-light-card: #FFFFFF;
+  --pe-role-light-text: #111E34;
+  --pe-role-light-text-secondary: #32445C;
+  --pe-role-light-text-tertiary: #5D6E85;
+  --pe-role-light-text-faint: #8B95A3;
+  --pe-role-light-hair: #E7EDF3;
+  --pe-role-light-hair-strong: #D9E1EB;
+  --pe-role-light-accent: #C22326;
+  --pe-role-light-accent-hover: #9B1C1F;
+  --pe-role-light-accent-pressed: #7B000B;
+  --pe-role-light-accent-text: #C22326;
+  --pe-role-light-accent-text-aa: #C22326;
+  --pe-role-light-accent-small: #C22326;
+  --pe-role-light-on-accent: #FFFFFF;
+  --pe-role-light-button-label: #FFFFFF;
+  --pe-role-light-focus: #2B6BA5;
+  --pe-role-light-link: #173E67;
+  --pe-role-light-track: #D8E1EC;
+
+  /* Semantic roles — Dark mode */
+  --pe-role-dark-surface: #080F1D;
+  --pe-role-dark-surface-raised: #17253A;
+  --pe-role-dark-surface-sunken: #0B1730;
+  --pe-role-dark-card: #121E30;
+  --pe-role-dark-text: #F4F7FC;
+  --pe-role-dark-text-secondary: #D2DCEA;
+  --pe-role-dark-text-tertiary: #A8B8CE;
+  --pe-role-dark-text-faint: #747D8B;
+  --pe-role-dark-hair: #25364E;
+  --pe-role-dark-hair-strong: #2D3F59;
+  --pe-role-dark-accent: #C22326;
+  --pe-role-dark-accent-hover: #9B1C1F;
+  --pe-role-dark-accent-pressed: #7B000B;
+  --pe-role-dark-accent-text: #FF6A61;
+  --pe-role-dark-accent-text-aa: #FF6A61;
+  --pe-role-dark-accent-small: #FF6A61;
+  --pe-role-dark-on-accent: #FFFFFF;
+  --pe-role-dark-button-label: #FFFFFF;
+  --pe-role-dark-focus: #2B6BA5;
+  --pe-role-dark-link: #BDD7F9;
+  --pe-role-dark-track: #2E425E;
+
+  /* Frame, Band & On-Navy tokens (constant across modes) */
+  --pe-frame: #0B1730;
+  --pe-band: #0C2442;
+  --pe-scrim: #0B173099;
+  --pe-on-navy-text: #FFFFFF;
+  --pe-on-navy-secondary: #D9E5F2;
+  --pe-on-navy-tertiary: #BDCCE0;
+  --pe-on-navy-border: #FFFFFF33;
+  --pe-on-navy-selected: #FFFFFF1F;
+
+  /* Typography — Inter only (24 text styles, tabular figures for money) */
+  --pe-font-display: 'Inter', 'Inter Fallback', Arial, system-ui, -apple-system, sans-serif;
+  --pe-font-sans: 'Inter', 'Inter Fallback', Arial, system-ui, -apple-system, sans-serif;
+  --pe-font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+  /* Spacing — 4px base + 2px hairline (space/05..space/20) */
+  --pe-space-05: 2px;
+  --pe-space-1: 4px;
+  --pe-space-2: 8px;
+  --pe-space-3: 12px;
+  --pe-space-4: 16px;
+  --pe-space-5: 20px;
+  --pe-space-6: 24px;
+  --pe-space-7: 28px;
+  --pe-space-8: 32px;
+  --pe-space-10: 40px;
+  --pe-space-12: 48px;
+  --pe-space-16: 64px;
+  --pe-space-20: 80px;
+  --pe-space-24: 96px;
+
+  /* Radius — Figma scale */
+  --pe-radius-none: 0px;
+  --pe-radius-xs: 4px;
+  --pe-radius-sm: 7px;
+  --pe-radius-md: 10px;
+  --pe-radius-lg: 12px;
+  --pe-radius-xl: 16px;
+  --pe-radius-full: 999px;
+  --pe-radius-pill: 999px;
+
+  /* Elevation — two shadows only */
+  --pe-elevation-card: 0 2px 8px 0 rgba(11, 23, 48, 0.06);
+  --pe-elevation-popover: 0 12px 32px 0 rgba(11, 23, 48, 0.18);
+
+  /* Motion — signal not mood */
+  --pe-motion-fast: 120ms;
+  --pe-motion-base: 200ms;
+  --pe-motion-slow: 320ms;
+  --pe-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pe-motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* V5 CRM Shell aliases (synced to Dec 22 SOT) */
+  --pe-v5-sidebar: #0B1730;
+  --pe-v5-sidebar-hover: #182E4A;
+  --pe-v5-sidebar-active: rgba(255, 255, 255, 0.12);
+  --pe-v5-sidebar-marker: #C22326;
+  --pe-v5-sidebar-text: #BDCCE0;
+  --pe-v5-header-start: #0C2442;
+  --pe-v5-header-end: #0C2442;
+  --pe-v5-header-ink: #FFFFFF;
+  --pe-v5-header-muted: #D9E5F2;
+  --pe-v5-job-frame: #0C2442;
+  --pe-v5-card-tinted: #FFFFFF;
+  --pe-v5-surface-soft: #F6F8FB;
+  --pe-v5-surface-tint: #E9EEF5;
+  --pe-v5-border: #D9E1EB;
+  --pe-v5-body: #32445C;
+  --pe-v5-muted: #5D6E85;
+  --pe-v5-link: #173E67;
+  --pe-v5-dark-canvas: #080F1D;
+  --pe-v5-dark-card: #121E30;
+  --pe-v5-dark-text: #D2DCEA;
+  --pe-v5-dark-muted: #A8B8CE;
+  --pe-v5-dark-link: #BDD7F9;
+  --pe-v5-dark-red: #C22326;
+  --pe-v5-dial-ring: #337EB7;
+  --pe-v5-dial-track: #D8E1EC;
+
+  /* Active mode defaults (Light) */
+  --card: var(--pe-role-light-card);
+  --pe-surface: var(--pe-role-light-surface);
+  --pe-surface-raised: var(--pe-role-light-surface-raised);
+  --pe-surface-sunken: var(--pe-role-light-surface-sunken);
+  --pe-text: var(--pe-role-light-text);
+  --pe-text-secondary: var(--pe-role-light-text-secondary);
+  --pe-text-tertiary: var(--pe-role-light-text-tertiary);
+  --pe-text-faint: var(--pe-role-light-text-faint);
+  --pe-hair: var(--pe-role-light-hair);
+  --pe-hair-strong: var(--pe-role-light-hair-strong);
+  --pe-accent: var(--pe-role-light-accent);
+  --pe-accent-hover: var(--pe-role-light-accent-hover);
+  --pe-accent-pressed: var(--pe-role-light-accent-pressed);
+  --pe-accent-text: var(--pe-role-light-accent-text);
+  --pe-accent-text-aa: var(--pe-role-light-accent-text-aa);
+  --pe-accent-small: var(--pe-role-light-accent-small);
+  --pe-on-accent: var(--pe-role-light-on-accent);
+  --pe-button-label: var(--pe-role-light-button-label);
+  --pe-focus: var(--pe-role-light-focus);
+  --pe-link: var(--pe-role-light-link);
+  --pe-track: var(--pe-role-light-track);
+}
+
+[data-mode="dark"] {
+  --card: var(--pe-role-dark-card);
+  --pe-surface: var(--pe-role-dark-surface);
+  --pe-surface-raised: var(--pe-role-dark-surface-raised);
+  --pe-surface-sunken: var(--pe-role-dark-surface-sunken);
+  --pe-text: var(--pe-role-dark-text);
+  --pe-text-secondary: var(--pe-role-dark-text-secondary);
+  --pe-text-tertiary: var(--pe-role-dark-text-tertiary);
+  --pe-text-faint: var(--pe-role-dark-text-faint);
+  --pe-hair: var(--pe-role-dark-hair);
+  --pe-hair-strong: var(--pe-role-dark-hair-strong);
+  --pe-accent: var(--pe-role-dark-accent);
+  --pe-accent-hover: var(--pe-role-dark-accent-hover);
+  --pe-accent-pressed: var(--pe-role-dark-accent-pressed);
+  --pe-accent-text: var(--pe-role-dark-accent-text);
+  --pe-accent-text-aa: var(--pe-role-dark-accent-text-aa);
+  --pe-accent-small: var(--pe-role-dark-accent-small);
+  --pe-on-accent: var(--pe-role-dark-on-accent);
+  --pe-button-label: var(--pe-role-dark-button-label);
+  --pe-focus: var(--pe-role-dark-focus);
+  --pe-link: var(--pe-role-dark-link);
+  --pe-track: var(--pe-role-dark-track);
+  --pe-chart-1: #9DBCE6;
+  --pe-chart-2: #5E7DA8;
+  --pe-chart-highlight: #FF6A61;
+}
+
+[data-mode="light"] {
+  --card: var(--pe-role-light-card);
+  --pe-surface: var(--pe-role-light-surface);
+  --pe-surface-raised: var(--pe-role-light-surface-raised);
+  --pe-surface-sunken: var(--pe-role-light-surface-sunken);
+  --pe-text: var(--pe-role-light-text);
+  --pe-text-secondary: var(--pe-role-light-text-secondary);
+  --pe-text-tertiary: var(--pe-role-light-text-tertiary);
+  --pe-text-faint: var(--pe-role-light-text-faint);
+  --pe-hair: var(--pe-role-light-hair);
+  --pe-hair-strong: var(--pe-role-light-hair-strong);
+  --pe-accent: var(--pe-role-light-accent);
+  --pe-accent-hover: var(--pe-role-light-accent-hover);
+  --pe-accent-pressed: var(--pe-role-light-accent-pressed);
+  --pe-accent-text: var(--pe-role-light-accent-text);
+  --pe-accent-text-aa: var(--pe-role-light-accent-text-aa);
+  --pe-accent-small: var(--pe-role-light-accent-small);
+  --pe-on-accent: var(--pe-role-light-on-accent);
+  --pe-button-label: var(--pe-role-light-button-label);
+  --pe-focus: var(--pe-role-light-focus);
+  --pe-link: var(--pe-role-light-link);
+  --pe-track: var(--pe-role-light-track);
+  --pe-chart-1: #193C5C;
+  --pe-chart-2: #8498B4;
+  --pe-chart-highlight: #C22326;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --pe-motion-fast: 0ms; --pe-motion-base: 0ms; --pe-motion-slow: 0ms; }
+}
