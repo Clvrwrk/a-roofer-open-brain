@@ -28,11 +28,11 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import {
   accessMode,
   isReadOnlyMode,
@@ -243,8 +243,9 @@ const AR_DRIFT_TOLERANCE = 0.01;
 const PAGE_SIZE = 100; // QBO max page; never trust a full page of 1000 without splitting windows
 const MAX_PAGES_DEFAULT = 10000;
 
-// Run only when executed directly, so tests can import the pure helpers.
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+// Run only when executed directly, so tests can import the pure helpers. Symlinks are
+// resolved on both sides: a linked checkout must still run, not exit 0 having done nothing.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   main().catch((err) => {
     console.error("STATUS=FAIL", err.message);
     process.exit(1);
