@@ -25,3 +25,15 @@ test('every query is a read: select only', () => {
     assert.match(entityQuery(s, 1, 100), /^select /);
   }
 });
+
+// QBO grammar puts where before orderby; main's stable paging (orderby Id) must keep the filter.
+test('ordered paging keeps the active filter, where before orderby', () => {
+  assert.equal(
+    entityQuery(spec('Vendor'), 1, 100, ' orderby Id'),
+    'select * from Vendor where Active in (true, false) orderby Id startposition 1 maxresults 100',
+  );
+  assert.equal(
+    entityQuery(spec('Invoice'), 1, 100, ' orderby Id'),
+    'select * from Invoice orderby Id startposition 1 maxresults 100',
+  );
+});

@@ -828,6 +828,18 @@ Deno.test("syncJobWalk — F2 KS-258: section totals land in columns and workshe
   assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
 });
 
+Deno.test("syncJobWalk — F2: a worksheet HTTP 204 means no worksheet, not a walk error", async () => {
+  const { mockFetch } = makeJobWalkFetch(["job-abc"], {}, { status: 200, body: KS258_FIN }, { status: 204, body: null });
+  const { sb, financialRows, upsertCalls, insertCalls } = makeWalkSb({});
+  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1");
+  assertEquals(financialRows.get("job-abc")!.approved_job_value, 21424.86);
+  // The 204 is still archived, no worksheet row is written, and the run's error count stays at zero.
+  const raw = insertCalls.filter((c) => c.table === "acculynx_raw").map((c) => c.row as Record<string, unknown>);
+  assertEquals(raw.some((r) => r.resource_type === "job_worksheet" && r.http_status === 204), true);
+  assertEquals(upsertCalls.filter((c) => c.table === "acculynx_job_worksheet_items"), []);
+  assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
+});
+
 Deno.test("syncJobWalk — F2: a worksheet HTTP error is logged and leaves financials stored", async () => {
   const { mockFetch } = makeJobWalkFetch(["job-abc"], {}, { status: 200, body: KS258_FIN }, { status: 500, body: { title: "boom" } });
   const { sb, financialRows, upsertCalls, insertCalls } = makeWalkSb({});
@@ -839,7 +851,7 @@ Deno.test("syncJobWalk — F2: a worksheet HTTP error is logged and leaves finan
 });
 
 // ---------------------------------------------------------------------------
-// docs/132 — invoice lines live under sections[].items; worksheet 204 means "no worksheet"
+// docs/132 — invoice lines live under sections[].items (worksheet 204: see the F2 test above)
 // ---------------------------------------------------------------------------
 
 Deno.test("syncJobWalk — invoice detail sections[].items land in acculynx_invoice_lines", async () => {
@@ -855,15 +867,6 @@ Deno.test("syncJobWalk — invoice detail sections[].items land in acculynx_invo
   const lines = upsertCalls.filter((c) => c.table === "acculynx_invoice_lines").flatMap((c) => c.rows) as Record<string, unknown>[];
   assertEquals(lines.map((r) => r.id), ["inv-1-a", "inv-1-b"]);
   assertEquals(lines.every((r) => r.invoice_id === "inv-1" && r.section_id === "sec-1" && r.section_type === "Invoice"), true);
-  assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
-});
-
-Deno.test("syncJobWalk — a worksheet HTTP 204 is an empty worksheet, not a walk error", async () => {
-  const { mockFetch } = makeJobWalkFetch(["job-abc"], {}, { status: 200, body: KS258_FIN }, { status: 204, body: null });
-  const { sb, financialRows, upsertCalls, insertCalls } = makeWalkSb({});
-  await syncJobWalk(sb, ACCT, "test-api-key", Date.now() + 60_000, null, ["job-abc"], mockFetch, "batch-1");
-  assertEquals(financialRows.get("job-abc")!.approved_job_value, 21424.86);
-  assertEquals(upsertCalls.filter((c) => c.table === "acculynx_job_worksheet_items"), []);
   assertEquals(insertCalls.filter((c) => c.table === "acculynx_job_walk_errors"), []);
 });
 

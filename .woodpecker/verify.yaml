@@ -1,0 +1,33 @@
+# Verify Command Center, on our own Woodpecker server (https://cw-it-crowd.aia4.io,
+# host cw-ci-01). Replaces .github/workflows/verify.yml and brand-compliance.yml.
+#
+# This repository is PUBLIC, so in Woodpecker it must stay untrusted, hold no
+# secrets, and require approval for pull requests from forks. Nothing here needs
+# Docker, host networking or a secret. Keep it that way.
+
+# Branches build through their pull request; a push builds only main.
+when:
+  - event: push
+    branch: main
+  - event: [pull_request, manual]
+
+steps:
+  - name: brand
+    image: node:22-bookworm
+    environment:
+      STRICT_BRAND_ASSETS: "1"
+    commands:
+      - node scripts/verify-ds-v2-doc-authority.mjs
+      - cd app/command-center
+      - node scripts/verify-brand-compliance.mjs --strict-brand-assets
+
+  - name: verify
+    image: node:22-bookworm
+    commands:
+      - npm ci --prefix app/command-center
+      - npm audit --audit-level=high --prefix app/command-center
+      - npm test --prefix app/command-center
+      - npm run build --prefix app/command-center
+      - node --test scripts/test-self-heal-*.mjs
+      - node --test scripts/tests/local-script-paths.test.mjs scripts/tests/site-sweep-checks.test.mjs scripts/tests/credit-memo-alerts.test.mjs scripts/tests/vendor-invoice-csv.test.mjs scripts/tests/qbo-mirror-presence.test.mjs scripts/tests/qbo-full-check.test.mjs
+      - node --experimental-strip-types --test supabase/functions/_shared/edge-observer.test.ts scripts/tests/sync-health-relay.test.mjs

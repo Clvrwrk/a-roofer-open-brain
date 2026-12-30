@@ -43,3 +43,19 @@ if (process.env.LATITUDE_API_KEY) {
   process.once("SIGTERM", flush);
   process.once("SIGINT", flush);
 }
+
+// Langfuse tracing for agent turns, beside Latitude and separate from it. See runtime/langfuse-tracing.mjs.
+// No-ops unless the three LANGFUSE_* settings are present.
+if (process.env.LANGFUSE_BASE_URL || process.env.LANGFUSE_PUBLIC_KEY || process.env.LANGFUSE_SECRET_KEY) {
+  const [{ createLangfuseTracing }, { registerTelemetry }, { OpenTelemetry }] = await Promise.all([
+    import("./langfuse-tracing.mjs"),
+    import("ai"),
+    import("@ai-sdk/otel"),
+  ]);
+  const langfuse = createLangfuseTracing();
+  if (langfuse) {
+    registerTelemetry(new OpenTelemetry({ tracer: langfuse.tracer }));
+    process.once("SIGTERM", langfuse.shutdown);
+    process.once("SIGINT", langfuse.shutdown);
+  }
+}

@@ -1,8 +1,10 @@
 # A3 — REA ("Reverse Engineer Anything") behind the /rea skill
 
+> Superseded by https://ds-v2.proexteriorsus.net/
+
 **Status:** conditional pilot — approved by Chris, 2026-11-13  
 **Owner:** Chris (product and design workflow)  
-**ROI:** Chris can point Claude at a product he likes (first example: theorgchart.com) and get a structured teardown of its screens, behavior, data model and APIs, turned into a rebuild plan and mockups in `@proexteriors/ds`. That replaces ad-hoc "look at this site" sessions with one repeatable method and evidence for every claim.
+**ROI:** Chris can point Claude at a product he likes (first example: theorgchart.com) and get a structured teardown of its screens, behavior, data model and APIs, turned into a rebuild plan and mockups on ds-v2 ([`agents/components.json`](https://ds-v2.proexteriorsus.net/agents/components.json)). That replaces ad-hoc "look at this site" sessions with one repeatable method and evidence for every claim.
 
 ## Scope
 
@@ -27,7 +29,7 @@
 - Public pages, or accounts Chris owns or licenses and signs in to himself. No login, paywall, bot-check, rate-limit, licence or DRM bypass.
 - Copy structure and behavior only. Never their code, text, images, logos, icons or fonts.
 - Do not save real people's data from a target (for example names and photos on a public org chart); record the data shape only.
-- Rebuild only in `@proexteriors/ds` (ds.proexteriorsus.net): no one-off components; new patterns go to ds itself.
+- Rebuild only on https://ds-v2.proexteriorsus.net/: no one-off components; new patterns go to ds-v2 itself.
 - Mockup, brand-alignment audit and data gap analysis come before any build (CONVENTIONS §11c), with Chris's sign-off.
 
 ## Decision

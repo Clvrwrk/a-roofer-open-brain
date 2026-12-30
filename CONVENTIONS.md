@@ -184,8 +184,8 @@ Migrations **119–122** (2026-06-19). Full contract: [`docs/46-uom-pricing-norm
 
 ## 11. Design system (one source of truth for every visual asset)
 
-- **Command Center / UI refresh:** https://ds-v2.proexteriorsus.net (`agent-rules.md`, `agents/components.json`, Figma V5 `FhiB8jRcYZc5FhY4aCujV1`). Anti-rollback CI: [`docs/128-ds-v2-brand-compliance-ci.md`](docs/128-ds-v2-brand-compliance-ci.md), [`app/command-center/DESIGN.md`](app/command-center/DESIGN.md).
-- **The fleet design system is https://ds.proexteriorsus.net** (Chris, 2026-11-04). Source: `packages/ds` (`@proexteriors/ds` 1.0.0) in Clvrwrk/CRM_PWA; rules: `packages/ds/RULES.md` (CRM_PWA PR #268 until it merges). It supersedes `config/brand/DESIGN.md`, `deployment/remote/dashboard/Design.md`, `standards/design/v1.md`, `docs/40`, `docs/112` and the CC `/design-system` site, which are now pointers. Where old designs disagree, CC/CRM win.
+- **Command Center / UI refresh / fleet authority (PEC-1111, PEC-1120):** **https://ds-v2.proexteriorsus.net/** — [`agent-rules.md`](https://ds-v2.proexteriorsus.net/agent-rules.md), [`agents/components.json`](https://ds-v2.proexteriorsus.net/agents/components.json), [`agents/assets.json`](https://ds-v2.proexteriorsus.net/agents/assets.json), Figma V5 `FhiB8jRcYZc5FhY4aCujV1`, shared verifier [Clvrwrk/brand-compliance-kit](https://github.com/Clvrwrk/brand-compliance-kit). Anti-rollback CI: [`docs/128-ds-v2-brand-compliance-ci.md`](docs/128-ds-v2-brand-compliance-ci.md), [`app/command-center/DESIGN.md`](app/command-center/DESIGN.md), [`scripts/verify-ds-v2-doc-authority.mjs`](scripts/verify-ds-v2-doc-authority.mjs).
+- The retired v1 design-system host and `@proexteriors/ds` are not authority for new work. This repo's pointers (`config/brand/DESIGN.md`, `deployment/remote/dashboard/Design.md`, `standards/design/v1.md`, `docs/40`, `docs/112`, the CC `/design-system` site) aim agents at ds-v2 only.
 - Every visual asset and work surface uses ds tokens only (`--pe-*`, K-01 to K-03). A value needed twice is added in a ds PR, never as an app-local custom property. A UI PR names the ds rule ids it relies on (G-01), and a new pattern needs a ds PR first (G-04).
 - Rule ids are permanent. The old ids (`UX-`, `CMP-`, `M-`, `S-`, `D-`, `A-`, `G-`, `DSN-` …) are kept in brackets next to the ds rule that replaced them, so old PRs and docs still resolve.
 
@@ -201,7 +201,7 @@ Migrations **119–122** (2026-06-19). Full contract: [`docs/46-uom-pricing-norm
 
 - **No screen is ever built from a written tech spec** (Chris, 2026-11-04). Before any UI code is written, every screen in the flow (every tab, step, state and phone layout) has all three of:
   1. **a full mockup** (Figma frame or design-canvas artboard) that is thoughtful and creative, not a plain list or form (for example, a clickable state map for licensing requirements);
-  2. **a full brand-alignment audit** of that mockup against https://ds.proexteriorsus.net (tokens, components, sidebar, header logo, nesting and table rules), naming the ds rule ids it relies on;
+  2. **a full brand-alignment audit** of that mockup against https://ds-v2.proexteriorsus.net/ ([`agent-rules.md`](https://ds-v2.proexteriorsus.net/agent-rules.md): tokens, components, sidebar, header logo, nesting and table rules), naming the ds-v2 rule ids it relies on;
   3. **a full gap analysis** between the mockup and what the current data can actually supply: each field or display is marked supported, needs new data, or cannot be filled. Missing data is never invented.
 - Chris signs off on the three for the whole flow, then the build starts. The build follows the mockup for layout and visuals; the written spec covers behaviour and data only.
 - The UI PR links all three and still carries the side-by-side screenshots of built page and frame (CRM_PWA SR-26/SR-27). A flow already built from text is redone this way, tab by tab.

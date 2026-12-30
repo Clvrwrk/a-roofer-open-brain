@@ -97,7 +97,7 @@ A green local build does not establish a deployed release, successful provider a
 - [Command Center setup and routes](app/command-center/README.md)
 - [Architecture brief](docs/00-architecture-brief.md) — original design context; use current source/contracts for implementation status
 - [CRM and shared-system contract](docs/111-crm-pwa-companion-repo.md)
-- [Design system](https://ds.proexteriorsus.net) (`@proexteriors/ds` in Clvrwrk/CRM_PWA; [docs/112](docs/112-design-system-site.md) is now a pointer)
+- [Design system (ds-v2)](https://ds-v2.proexteriorsus.net/) ([`agent-rules.md`](https://ds-v2.proexteriorsus.net/agent-rules.md); [docs/112](docs/112-design-system-site.md) and [docs/128](docs/128-ds-v2-brand-compliance-ci.md))
 - [Current integration scope and gaps](docs/129-sync-verification-gaps.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Cleverwork](https://cleverwork.io) — project maintainer

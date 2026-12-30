@@ -30,8 +30,8 @@
 .cfx .cfx-theme button.is-active { background: var(--navy); color: var(--on-panel); }
 .cfx .cfx-btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; text-decoration: none; font-family: inherit; }
 .cfx .cfx-btn:hover { border-color: var(--muted); }
-.cfx .cfx-btn-primary { background: var(--teal); border-color: var(--teal); color: var(--on-panel); }
-.cfx .cfx-btn-primary:hover { background: var(--teal-dark); color: var(--on-panel); }
+.cfx .cfx-btn-primary { background: var(--pe-accent); border-color: var(--pe-accent); color: var(--pe-on-accent); border-radius: var(--pe-radius-sm); }
+.cfx .cfx-btn-primary:hover { background: var(--pe-accent-hover); border-color: var(--pe-accent-hover); color: var(--pe-on-accent); }
 .cfx .cfx-error { color: var(--red); font-size: 13px; }
 .cfx .cfx-note { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 0; max-width: 110ch; }
 .cfx .cfx-note a, .cfx .cfx-sub a { color: inherit; text-decoration: underline; text-decoration-color: var(--gold); }

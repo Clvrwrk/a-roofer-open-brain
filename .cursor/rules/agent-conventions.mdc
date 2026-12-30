@@ -38,7 +38,7 @@ Trigger: user says *"handoff"*, *"wrapup"*, *"wrap up"*, *"end of session"*, *"t
 ## Working rules (operational)
 - **Structured source before OCR.** Before building any OCR/parse/extraction step, check whether the vendor API/`raw` JSON already carries the field — verify against the live DB first. Don't OCR what's already structured.
 - **The agent deploys; the gate is explain-then-ship.** Full GitHub/Coolify/Hetzner access (corrected 2026-06-29, supersedes the prior human-only rule). Converge → `main`, apply migrations, build + tests green; then state change + impact + rollback, push `origin main`, and poll `/healthz` `buildCommit` to live. Self-granting via `settings.json` stays blocked and isn't needed.
-- **Design system (any UI).** https://ds.proexteriorsus.net (`@proexteriors/ds`, rules in Clvrwrk/CRM_PWA `packages/ds/RULES.md`) is the one authority since 2026-11-04; `--pe-*` tokens only; cite ds rule ids in the PR. Old ids kept in brackets. `CONVENTIONS.md` §11.
+- **Design system (any UI).** https://ds-v2.proexteriorsus.net/ (`agent-rules.md`, `agents/components.json`, `agents/assets.json`, Clvrwrk/brand-compliance-kit) is the one authority (PEC-1111 / PEC-1120); `--pe-*` tokens only; cite ds-v2 rule ids in the PR. Old ids kept in brackets. `CONVENTIONS.md` §11.
 - **Long-list disclosure (app-wide UI).** ds rules T-01 to T-05 and F-06. `CONVENTIONS.md` §11a.
 - **Attachment intake (app-wide UI, UX-11).** ds rule E-04 [UX-11]. `CONVENTIONS.md` §11b.
 - **Mockup first, never a written spec (app-wide UI).** Every screen in a flow needs a full mockup, a brand-alignment audit and a data gap analysis, signed off by Chris, before any UI code. `CONVENTIONS.md` §11c.
