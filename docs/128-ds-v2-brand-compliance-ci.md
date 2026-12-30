@@ -10,7 +10,7 @@ Fail closed on brand regressions. Official ds-v2 favicons and logos are required
 
 - Script: `app/command-center/scripts/verify-brand-compliance.mjs` (zero npm dependencies)
 - Baseline: `app/command-center/scripts/brand-compliance-baseline.json`
-- Workflow: `.github/workflows/brand-compliance.yml` on every pull request
+- Pipeline: `.woodpecker/verify.yaml` (step `brand`) on every pull request, on our own Woodpecker server
 - Doc authority script: `scripts/verify-ds-v2-doc-authority.mjs` (blocks v1 `ds.proexteriorsus.net` / `@proexteriors/design-system` in root harness files and `.cursor/rules`; requires superseded banner on legacy pointer docs)
 
 ## Authority (ds-v2 only)

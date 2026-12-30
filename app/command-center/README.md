@@ -52,7 +52,7 @@ npm run brand:verify   # ds-v2 strict official logo/favicon paths + hex ratchet
 npm run build
 ```
 
-The root [Verify Command Center workflow](../../.github/workflows/verify.yml) additionally runs dependency audit, root self-heal checks and Edge observer/relay tests. Sentry upload credentials are optional for a local build; without them release/source-map upload is skipped with a warning.
+The root [Verify Command Center pipeline](../../.woodpecker/verify.yaml), on our own [Woodpecker server](https://cw-it-crowd.aia4.io), additionally runs dependency audit, root self-heal checks and Edge observer/relay tests. Sentry upload credentials are optional for a local build; without them release/source-map upload is skipped with a warning.
 
 Check `/healthz` for the deployed `buildCommit`, then verify protected API denials and approved authenticated workflows. Local tests, public liveness, live-data readiness and human/device acceptance are different evidence. The historical root `verify-deployment.sh` has not been reconciled with the current protected routes and reduced public-health response.
 

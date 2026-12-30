@@ -34,7 +34,7 @@ Figma V5: `FhiB8jRcYZc5FhY4aCujV1` (`node-id=1-2`).
 
 - Verifier: `npm run brand:verify` → `scripts/verify-brand-compliance.mjs`
 - Baseline ratchet: `scripts/brand-compliance-baseline.json` (legacy hex debt — shrink only)
-- GitHub Actions: `.github/workflows/brand-compliance.yml` runs with **`STRICT_BRAND_ASSETS=1`** (official logo/favicon paths required)
+- CI (Woodpecker): `.woodpecker/verify.yaml` runs with **`STRICT_BRAND_ASSETS=1`** (official logo/favicon paths required)
 - Contract doc: [`docs/128-ds-v2-brand-compliance-ci.md`](../../docs/128-ds-v2-brand-compliance-ci.md)
 
 ## Implementation map

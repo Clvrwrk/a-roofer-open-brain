@@ -78,7 +78,7 @@ test('Linear-normalized bullets replace and deduplicate bug log fields',()=>{
 
 
 test('required verification blocks high or critical dependencies',()=>{
- const required=readFileSync(new URL('../.github/workflows/verify.yml',import.meta.url),'utf8');
+ const required=readFileSync(new URL('../.woodpecker/verify.yaml',import.meta.url),'utf8');
  assert.match(required,/npm audit --audit-level=high --prefix app\/command-center/);
 });
 
