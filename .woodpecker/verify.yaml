@@ -29,5 +29,5 @@ steps:
       - npm test --prefix app/command-center
       - npm run build --prefix app/command-center
       - node --test scripts/test-self-heal-*.mjs
-      - node --test scripts/tests/local-script-paths.test.mjs scripts/tests/site-sweep-checks.test.mjs scripts/tests/credit-memo-alerts.test.mjs scripts/tests/vendor-invoice-csv.test.mjs
+      - node --test scripts/tests/local-script-paths.test.mjs scripts/tests/site-sweep-checks.test.mjs scripts/tests/credit-memo-alerts.test.mjs scripts/tests/vendor-invoice-csv.test.mjs scripts/tests/qbo-mirror-presence.test.mjs scripts/tests/qbo-full-check.test.mjs
       - node --experimental-strip-types --test supabase/functions/_shared/edge-observer.test.ts scripts/tests/sync-health-relay.test.mjs
