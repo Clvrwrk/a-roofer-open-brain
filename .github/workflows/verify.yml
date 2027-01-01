@@ -1,0 +1,52 @@
+# The same checks as .woodpecker/verify.yaml and secret-scan.yaml, on GitHub's machines, for while
+# our own server is busy (Chris, 2027-01-01). Keep the steps the same. GitHub's rule for main asks for
+# the check named `verify`, so keep that job name. This repository is public: use no secrets here.
+name: Verify Command Center
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # The key scan compares a pull request with its target branch.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Keys and passwords
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          TARGET: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$TARGET" ]; then RANGE="$(git merge-base "refs/remotes/origin/$TARGET" "$HEAD_SHA")..$HEAD_SHA"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null; then RANGE="$BEFORE..$HEAD_SHA"
+          else RANGE="$HEAD_SHA~1..$HEAD_SHA"; fi
+          echo "scanning $RANGE"
+          docker run --rm -v "$PWD:/src" -w /src -e RANGE="$RANGE" --entrypoint /bin/sh zricethezav/gitleaks:v8.18.4 \
+            -ec 'git config --global --add safe.directory /src; gitleaks detect --source . --log-opts="$RANGE" --redact --no-banner'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/verify-ds-v2-doc-authority.mjs
+      - run: node scripts/verify-brand-compliance.mjs --strict-brand-assets
+        working-directory: app/command-center
+        env:
+          STRICT_BRAND_ASSETS: '1'
+      - run: npm ci --prefix app/command-center
+      - run: npm audit --audit-level=high --prefix app/command-center
+      - run: npm test --prefix app/command-center
+      - run: npm run build --prefix app/command-center
+      - run: node --test scripts/test-self-heal-*.mjs
+      - run: node --test scripts/tests/local-script-paths.test.mjs scripts/tests/site-sweep-checks.test.mjs scripts/tests/credit-memo-alerts.test.mjs scripts/tests/vendor-invoice-csv.test.mjs scripts/tests/qbo-mirror-presence.test.mjs scripts/tests/qbo-full-check.test.mjs
+      - run: node --experimental-strip-types --test supabase/functions/_shared/edge-observer.test.ts scripts/tests/sync-health-relay.test.mjs
