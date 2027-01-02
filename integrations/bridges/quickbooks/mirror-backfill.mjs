@@ -92,7 +92,7 @@ function persistRotatedRefreshToken(oldToken, newToken) {
   }
 }
 
-const ENTITY_SPECS = [
+export const ENTITY_SPECS = [
   {
     key: "company",
     qbo: "CompanyInfo",
@@ -103,6 +103,8 @@ const ENTITY_SPECS = [
   {
     key: "accounts",
     qbo: "Account",
+    // Name lists return only active rows unless asked for both (Intuit query docs; docs/132).
+    where: "Active in (true, false)",
     table: "qbo_accounts",
     kind: "query",
     // Sparse field lists 400 on some PE CoA rows; use *.
@@ -112,6 +114,8 @@ const ENTITY_SPECS = [
   {
     key: "customers",
     qbo: "Customer",
+    // Name lists return only active rows unless asked for both (Intuit query docs; docs/132).
+    where: "Active in (true, false)",
     table: "qbo_customers",
     kind: "query",
     select: "*",
@@ -120,6 +124,8 @@ const ENTITY_SPECS = [
   {
     key: "vendors",
     qbo: "Vendor",
+    // Name lists return only active rows unless asked for both (Intuit query docs; docs/132).
+    where: "Active in (true, false)",
     table: "qbo_vendors",
     kind: "query",
     select: "*",
@@ -128,6 +134,8 @@ const ENTITY_SPECS = [
   {
     key: "classes",
     qbo: "Class",
+    // Name lists return only active rows unless asked for both (Intuit query docs; docs/132).
+    where: "Active in (true, false)",
     table: "qbo_classes",
     kind: "query",
     select: "*",
@@ -250,6 +258,15 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     console.error("STATUS=FAIL", err.message);
     process.exit(1);
   });
+}
+
+/**
+ * The read-only QBO query for one page of an entity. orderBy is " orderby Id" or ""
+ * (QBO order: where, then orderby, then startposition/maxresults).
+ */
+export function entityQuery(spec, start, pageSize, orderBy = "") {
+  const where = spec.where ? ` where ${spec.where}` : "";
+  return `select ${spec.select} from ${spec.qbo}${where}${orderBy} startposition ${start} maxresults ${pageSize}`;
 }
 
 async function main() {
@@ -522,8 +539,8 @@ async function syncQueryEntity(
 
   while (pages < maxPages) {
     let token = getToken();
-    const select = spec.select === "*" ? "*" : spec.select;
-    const sql = () => `select ${select} from ${spec.qbo}${orderBy} startposition ${start} maxresults ${pageSize}`;
+    // A function: orderBy may be dropped after the first page fails to parse.
+    const sql = () => entityQuery(spec, start, pageSize, orderBy);
     let data;
     try {
       data = await qboQuery(token, sql());
